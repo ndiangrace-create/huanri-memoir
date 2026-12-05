@@ -56,7 +56,7 @@ const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v
 const ALBUM="https://www.facebook.com/share/1MqYUzZwWk/";
 const VP={krw:{label:"高雄火車站捷運站現場",list:["../a/krw-crowd.jpg","../a/krw-stall.jpg"]}};
 const ST=[
- {id:"s2403",date:"2024.03",title:"Coser 春日祭",venue:"高雄火車站捷運站（高雄駅一番街）",day:"海報標示 3 月 23–24 日",poster:"../a/spring1.jpg",vp:"krw",c:"#3ec6e0",story:"海報內容：動漫手遊 Cosplay 活動，有新手 Cosplay 體驗、Cosplay 人氣搶比賽，以及二次元主題市集。這是目前確認最早的一場。"},
+ {id:"s2403",date:"2024.03",title:"Coser 春日祭",venue:"高雄火車站捷運站（高雄駅一番街）",day:"海報標示 3 月 23–24 日",poster:"../a/spring1.jpg",vp:"krw",c:"#3ec6e0",media:[{t:"Paradaily｜KIRABASE 參戰高雄駅一番街 Coser 春日祭！為大家帶來最閃亮的演出！（網址日期 2024/03/22）",u:"https://news.para-daily.com/2024/03/22/kirabase-kaohsiung-coser-event/"}],story:"海報內容：動漫手遊 Cosplay 活動，有新手 Cosplay 體驗、Cosplay 人氣搶比賽，以及二次元主題市集。這是目前確認最早的一場。"},
  {id:"s2405",date:"2024.05",title:"Coser 春日祭 2",venue:"高雄火車站捷運站",poster:"../a/spring2.jpg",vp:"krw",c:"#ff8fb3"},
  {id:"s2407",date:"2024.07",title:"Coser 幻日祭－職人祭",venue:"高雄火車站捷運站",poster:"../a/craft.jpg",vp:"krw",c:"#ffc94d"}
 ];
@@ -209,7 +209,7 @@ function openStation(s){
    h("div",{class:"card"},h("h3",{text:"這一場的故事"}),h("p",{text:s.story||"故事待確認。主辦方補上後會出現在這裡。"})),
    h("h3",{text:"照片",style:"margin:0"}),
    h("div",{class:"grid"},ph.map((p,i)=>h("button",{class:"ph",type:"button",on:{click:()=>lightbox(p,s.title,i?"官方照片・場次待確認":"官方海報・"+s.date)}},h("img",{src:p,alt:s.title,loading:"lazy"}),h("span",{text:i?(VP[s.vp]||{}).label||"現場":"官方海報"})))),
-   h("h3",{text:"媒體報導",style:"margin:0"}),h("p",{class:"lead",text:"報導資料待確認。"}),
+   h("h3",{text:"媒體報導",style:"margin:0"}),...(s.media&&s.media.length?s.media.map(m=>h("a",{class:"btn g",href:m.u,target:"_blank",rel:"noopener noreferrer",style:"text-align:left;font-size:14px",text:"📰 "+m.t})):[h("p",{class:"lead",text:"報導資料待確認。"})]),
    h("a",{class:"btn g",href:ALBUM,target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿（Facebook）"})];
   $("#shT").textContent=s.title;const b=$("#shB");b.textContent="";b.append(...body);b.scrollTop=0;
   if(!LY.includes("sheet"))pushL("sheet");sheetOpen=true;$("#veil").classList.add("on");$("#sheet").classList.add("on")}
