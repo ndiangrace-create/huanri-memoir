@@ -61,7 +61,7 @@ const ST=[
  {id:"s2407",date:"2024.07",title:"Coser 幻日祭－職人祭",venue:"高雄火車站捷運站",poster:"../a/craft.jpg",vp:"krw",c:"#ffc94d"}
 ];
 const LATER=["2024.08 Q萌派對","2024.09 英雄學院風","2024.11 動漫二創交流派對","2025–2026 …"];
-const WX0=380,GAP=1150,WORLD=WX0+GAP*(ST.length+1)+300;
+const WX0=380,GAP=760,WORLD=WX0+GAP*(ST.length+1)+300;
 ST.forEach((s,i)=>s.x=WX0+GAP*(i+1)-200);
 const IMG={};const img=src=>IMG[src]||(IMG[src]=Object.assign(new Image(),{src}));
 let gender=lsg("xb_g")==="m"?"m":"f";
@@ -150,8 +150,8 @@ function drawBubble(t){if(!bubble)return;if(t>bubble.until){bubble=null;return}c
 /* ---- 迴圈 ---- */
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
-  let mv=held;if(!mv&&pl.tx!=null){const d=pl.tx-pl.x;if(Math.abs(d)<6){pl.tx=null;const f=pl.arrive;pl.arrive=null;pl.jump=1;if(f)f()}else mv=Math.sign(d)}
-  if(mv){pl.x+=mv*270*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
+  let mv=held;if(!mv&&pl.tx!=null){const d=pl.tx-pl.x;if(Math.abs(d)<10){pl.tx=null;const f=pl.arrive;pl.arrive=null;pl.jump=1;if(f)f()}else mv=Math.sign(d)}
+  if(mv){pl.x+=mv*430*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
   if(pl.jump>0)pl.jump=Math.max(0,pl.jump-dt*2.6);
   const tc=Math.max(0,Math.min(WORLD-VW,pl.x-VW/2+pl.dir*40));cam+=(tc-cam)*Math.min(1,dt*5);
   const p=Math.max(0,Math.min(1,(pl.x-WX0)/(WX0+GAP*(ST.length+1)-WX0)));
