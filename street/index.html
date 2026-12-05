@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9ad8ff;font-family:'N
 .pill.on{background:var(--sun)}.pill.off{opacity:.55;box-shadow:none}
 .arr{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);box-shadow:0 5px 0 var(--ink);font-size:34px;font-weight:900;color:var(--ink);display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
 .arr:active,.arr.dn{transform:translateY(3px);box-shadow:0 2px 0 var(--ink);background:var(--sun)}
-#aL{left:18px}#aR{right:18px}
+#aL{left:18px}.go{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);width:96px;height:84px;border-radius:42px;border:3px solid var(--ink);background:var(--sun);box-shadow:0 5px 0 var(--ink);font:900 30px 'Noto Sans TC';color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;animation:bob 1s ease-in-out infinite}.go small{font-size:14px;margin-top:2px}.go:active{box-shadow:0 2px 0 var(--ink)}@keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}#aR{right:18px}
 .hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translateX(-50%);background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:700;font-size:14px;text-align:center;box-shadow:0 3px 0 var(--ink);pointer-events:none;transition:opacity .5s}
 #veil{position:fixed;inset:0;background:rgba(74,47,90,.45);opacity:0;pointer-events:none;transition:opacity .25s}
 #veil.on{opacity:1;pointer-events:auto}
@@ -45,8 +45,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9ad8ff;font-family:'N
 </style></head><body>
 <canvas id="cv"></canvas>
 <div class="top"><div class="bar"><div class="logo">幻日拾光</div><div class="sp"></div><button class="tg" id="gt">換成男生</button></div><div class="tl" id="tl"></div></div>
-<div class="hint" id="hint">按住左右箭頭走路，或直接點畫面。<br>點攤位看那一場，點人也可以。</div>
-<button class="arr" id="aL" aria-label="往左">◀</button><button class="arr" id="aR" aria-label="往右">▶</button>
+<div class="hint" id="hint">按住左右箭頭走路。走到攤位前，按中間的「▲ 進入」<br>（或在畫面上往上滑）就能打開那一場。</div>
+<button class="arr" id="aL" aria-label="往左">◀</button><button class="go" id="aU" hidden aria-label="進入">▲<small>進入</small></button><button class="arr" id="aR" aria-label="往右">▶</button>
 <div id="veil"></div>
 <div id="sheet"><div class="shh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="關閉">✕</button></div><div id="shB"></div></div>
 <div id="lb"></div>
@@ -88,7 +88,7 @@ const MEDIA0=[
 const YC={"2024":"#3ec6e0","2025":"#ff8fb3","2026":"#ffc94d"};
 const ST=ST0.map((x,i)=>({...x,_i:i,c:YC[(x.ym||"").slice(0,4)]||"#a58cff"})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i);
 const LINKS={s2403:[{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
-const WX0=380,GAP=760,WORLD=WX0+GAP*(ST.length+1)+300;
+const WX0=380,GAP=430,WORLD=WX0+GAP*(ST.length+1)+300;
 ST.forEach((s,i)=>s.x=WX0+GAP*(i+1)-200);
 const IMG={};const img=src=>IMG[src]||(IMG[src]=Object.assign(new Image(),{src}));
 let gender=lsg("xb_g")==="m"?"m":"f";
@@ -118,7 +118,7 @@ const found=new Set(JSON.parse(lsg("xb_found")||"[]"));
 const parts=[];
 const LINES=["一起玩比較好玩！","今天好多人～","我也想換裝！","幫我拍一張～","小白～等等我！","這裡好熱鬧！","你是來找自己的嗎？"];
 const NPCS=[];
-ST.forEach((s,i)=>{for(let k=0;k<5;k++){const x=s.x-260+k*130+(rnd()-.5)*50;NPCS.push({x,st:i,hair:["#ff7ab0","#5ec8ff","#ffc94d","#a58cff","#6fd6c4","#ff9d5c"][(rnd()*6)|0],dress:["#ff8fb3","#6fd6c4","#a58cff","#ffc94d","#5ec8ff"][(rnd()*5)|0],acc:(rnd()*3)|0,ph:rnd()*6,line:LINES[(rnd()*LINES.length)|0]})}
+ST.forEach((s,i)=>{for(let k=0;k<3;k++){const x=s.x+[-175,165,215][k]+(rnd()-.5)*20;NPCS.push({x,st:i,hair:["#ff7ab0","#5ec8ff","#ffc94d","#a58cff","#6fd6c4","#ff9d5c"][(rnd()*6)|0],dress:["#ff8fb3","#6fd6c4","#a58cff","#ffc94d","#5ec8ff"][(rnd()*5)|0],acc:(rnd()*3)|0,ph:rnd()*6,line:LINES[(rnd()*LINES.length)|0]})}
   s.spark={x:s.x+(rnd()<.5?-1:1)*(110+rnd()*80)};});
 function burst(x,y,col,n=26){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=80+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:1,c:Math.random()<.5?col:["#ffc94d","#ff8fb3","#6fd6c4","#a58cff"][(Math.random()*4)|0]})}}
 /* ---- 畫景 ---- */
@@ -192,7 +192,7 @@ loadAll();setInterval(loadAll,30000);
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   let mv=held;if(!mv&&pl.tx!=null){const d=pl.tx-pl.x;if(Math.abs(d)<10){pl.tx=null;const f=pl.arrive;pl.arrive=null;pl.jump=1;if(f)f()}else mv=Math.sign(d)}
-  if(mv){pl.x+=mv*430*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
+  if(mv){pl.x+=mv*390*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
   if(pl.jump>0)pl.jump=Math.max(0,pl.jump-dt*2.6);
   const tc=Math.max(0,Math.min(WORLD-VW,pl.x-VW/2+pl.dir*40));cam+=(tc-cam)*Math.min(1,dt*5);
   const p=Math.max(0,Math.min(1,(pl.x-WX0)/(WX0+GAP*(ST.length+1)-WX0)));
@@ -200,7 +200,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   drawSky(p);drawFar();drawMid(T);drawGround();drawSigns();ST.forEach((s,i)=>drawBooth(s,i,T));drawLan(T);
   const list=[...NPCS.map(n=>({y:0,f:()=>drawNPC(n,T)})),{y:1,f:()=>ST.forEach(s=>drawSpark(s,T))},{y:2,f:()=>drawPlayer(T)}];list.forEach(o=>o.f());
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.l-=dt*1.1;if(q.l<=0){parts.splice(i,1);continue}q.vy+=420*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle=q.c;ctx.fillRect(q.x-cam-3,q.y-3,6,6);ctx.globalAlpha=1}
-  drawBubble(T);updTL(p);autoOpen();
+  drawBubble(T);updTL(p);updNear();
 }
 requestAnimationFrame(frame);
 /* ---- 操作 ---- */
@@ -225,11 +225,17 @@ function act(t){
   if(t.k==="npc"){bubble={x:t.n.x,text:t.n.line,until:T+2.4};burst(t.n.x,GY-20,t.n.hair,10)}
   else if(t.k==="spark"){found.add(t.s.id);lss("xb_found",JSON.stringify([...found]));burst(t.x,GY,"#ffc94d",44);const src=(VP[t.s.vp]||{list:[t.s.poster]}).list[Math.min(1,(VP[t.s.vp]||{list:[]}).list.length-1)]||t.s.poster;lightbox(src,"找到了！",(VP[t.s.vp]?VP[t.s.vp].label:t.s.title)+"（場次待確認）")}
   else if(t.k==="booth")openStation(t.s)}
+let nearSt=null;
+function updNear(){let b=null;ST.forEach(q=>{if(Math.abs(pl.x-q.x)<150&&(!b||Math.abs(pl.x-q.x)<Math.abs(pl.x-b.x)))b=q});const n=sheetOpen?null:b;if(n!==nearSt){nearSt=n;$("#aU").hidden=!n}}
+function enter(){if(!nearSt||sheetOpen)return;const s=nearSt;hideHint();pl.tx=null;pl.jump=1;burst(pl.x,GY-60,s.c,30);setTimeout(()=>openStation(s),180)}
+$("#aU").addEventListener("pointerdown",e=>{e.preventDefault();enter()});
+let sw=null;cv.addEventListener("pointerdown",e=>{sw={x:e.clientX,y:e.clientY,t:performance.now()}});cv.addEventListener("pointerup",e=>{if(sw&&nearSt&&sw.y-e.clientY>60&&Math.abs(e.clientX-sw.x)<80&&performance.now()-sw.t<700)enter();sw=null});
+addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="w")enter()});
 let opened=null;
 function autoOpen(){if(sheetOpen||pl.arrive||held||pl.tx!=null)return;const s=ST.find(s=>Math.abs(pl.x-s.x)<24);if(s&&opened!==s.id){opened=s.id;burst(s.x,GY-60,s.c,30);openStation(s)}else if(!s&&opened&&!ST.some(q=>Math.abs(pl.x-q.x)<130))opened=null}
 /* ---- 時間軸 ---- */
 const TL=$("#tl");
-ST.forEach(s=>TL.append(h("button",{class:"pill",type:"button","data-id":s.id,on:{click:()=>{hideHint();opened=s.id;pl.tx=s.x;pl.arrive=()=>openStation(s)}}},h("b",{text:s.date}),s.title.replace("Coser ","").slice(0,9))));
+ST.forEach(s=>TL.append(h("button",{class:"pill",type:"button","data-id":s.id,on:{click:()=>{hideHint();opened=s.id;pl.tx=s.x;pl.arrive=null}}},h("b",{text:s.date}),s.title.replace("Coser ","").slice(0,9))));
 
 let tlA=null;function updTL(){let best=null,bd=1e9;ST.forEach(q=>{const d=Math.abs(pl.x-q.x);if(d<bd){bd=d;best=q}});if(best&&best.id!==tlA){tlA=best.id;TL.querySelectorAll("[data-id]").forEach(b=>{const on=b.dataset.id===tlA;b.classList.toggle("on",on);if(on)TL.scrollTo({left:b.offsetLeft-70,behavior:"smooth"})})}}
 /* ---- 視窗 ---- */
