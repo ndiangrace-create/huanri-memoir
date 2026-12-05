@@ -38,8 +38,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9ad8ff;font-family:'N
 .ph span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(40,20,60,.8));text-align:left}
 .btn{display:block;width:100%;text-align:center;text-decoration:none;border:2.5px solid var(--ink);background:var(--pink);color:var(--ink);font:900 16px 'Noto Sans TC';padding:12px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}
 .btn.g{background:#fff}
+.in{width:100%;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;font:500 15px 'Noto Sans TC',sans-serif;background:#fff;color:var(--ink)}textarea.in{min-height:88px;resize:vertical}.msg{font-size:14px;font-weight:700;min-height:20px}
 #lb{position:fixed;inset:0;background:rgba(40,20,60,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px}
-#lb.on{display:flex}#lb img{max-width:100%;max-height:70dvh;border:3px solid #fff;border-radius:14px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:62dvh;border:3px solid #fff;border-radius:14px}#lb .st{color:#fff;font-size:14px;line-height:1.6;max-width:360px;text-align:center}
 #lb .cap{color:#fff;font-weight:900;font-size:18px;text-align:center}
 </style></head><body>
 <canvas id="cv"></canvas>
@@ -54,13 +55,39 @@ const $=s=>document.querySelector(s);
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in(a||{})){if(x==="class")e.className=a[x];else if(x==="text")e.textContent=a[x];else if(x==="on")for(const ev in a[x])e.addEventListener(ev,a[x][ev]);else e.setAttribute(x,a[x])}k.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e};
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const ALBUM="https://www.facebook.com/share/1MqYUzZwWk/";
-const VP={krw:{label:"高雄火車站捷運站現場",list:["../a/krw-crowd.jpg","../a/krw-stall.jpg"]}};
-const ST=[
- {id:"s2403",date:"2024.03",title:"Coser 春日祭",venue:"高雄火車站捷運站（高雄駅一番街）",day:"海報標示 3 月 23–24 日",poster:"../a/spring1.jpg",vp:"krw",c:"#3ec6e0",media:[{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}],story:"海報內容：動漫手遊 Cosplay 活動，有新手 Cosplay 體驗、Cosplay 人氣搶比賽，以及二次元主題市集。這是目前確認最早的一場。"},
- {id:"s2405",date:"2024.05",title:"Coser 春日祭 2",venue:"高雄火車站捷運站",poster:"../a/spring2.jpg",vp:"krw",c:"#ff8fb3"},
- {id:"s2407",date:"2024.07",title:"Coser 幻日祭－職人祭",venue:"高雄火車站捷運站",poster:"../a/craft.jpg",vp:"krw",c:"#ffc94d"}
+const VP={krw:{label:"高雄火車站捷運站現場",list:["../a/krw-crowd.jpg","../a/krw-stall.jpg"]},mld:{label:"高雄美麗島捷運站現場",list:["../a/mld-group.jpg","../a/mld-crowd.jpg","../a/mld-stall.jpg"]},sk:{label:"高雄左營新光三越本館現場",list:["../a/sk-group.jpg","../a/sk-hall.jpg","../a/sk-stage.jpg","../a/sk-market.jpg"]}};
+const ST0=[
+ {id:"s2403",ym:"2024-03",date:"2024.03",title:"Coser 春日祭",venue:"高雄火車站捷運站（高雄駅一番街）",day:"海報標示 3 月 23–24 日",poster:"../a/spring1.jpg",vp:"krw",story:"海報內容：動漫手遊 Cosplay 活動，有新手 Cosplay 體驗、Cosplay 人氣搶比賽，以及二次元主題市集。這是目前確認最早的一場。"},
+ {id:"s2405",ym:"2024-05",date:"2024.05",title:"Coser 春日祭 2",venue:"高雄火車站捷運站",poster:"../a/spring2.jpg",vp:"krw"},
+ {id:"s2407",ym:"2024-07",date:"2024.07",title:"Coser 幻日祭－職人祭",venue:"高雄火車站捷運站",poster:"../a/craft.jpg",vp:"krw"},
+ {id:"s2408",ym:"2024-08",date:"2024.08",title:"Coser 幻日祭－Q 萌派對",venue:"高雄火車站捷運站",poster:"../a/qmoe.jpg",vp:"krw"},
+ {id:"s2409",ym:"2024-09",date:"2024.09",title:"Coser 幻日祭－英雄學院風",venue:"高雄火車站捷運站",poster:"../a/hero.jpg",vp:"krw"},
+ {id:"s2411",ym:"2024-11",date:"2024.11",title:"Coser 幻日祭－動漫二創交流派對",venue:"高雄美麗島捷運站",day:"海報標示 11 月 9–10 日",poster:"../a/exchange.jpg",vp:"mld",story:"海報內容：動漫創作市集、舞台互動 party、體驗活動。"},
+ {id:"s2501a",ym:"2025-01",date:"2025.01",title:"Coser 幻日祭－新春派對（美麗島）",venue:"高雄美麗島捷運站",day:"海報標示 1 月 4–5 日",poster:"../a/ny-mld.jpg",vp:"mld",story:"海報內容：室內動漫市集、舞台互動 party、體驗活動。"},
+ {id:"s2501b",ym:"2025-01",date:"2025.01",title:"Coser 幻日祭－新春派對（火車站）",venue:"高雄火車站捷運站",day:"日期以海報為準",poster:"../a/ny-jan.jpg",vp:"krw"},
+ {id:"s2503",ym:"2025-03",date:"2025.03",title:"Coser 幻日祭－同人 ACG 動漫二創交流派對",venue:"高雄左營新光三越本館",vp:"sk",story:"簡報記載這一場在新光三越本館舉辦。另有公開資料提到約 8,000 人次（待確認）。"},
+ {id:"s2504",ym:"2025-04",date:"2025.04",title:"Coser 幻日祭－經典 ACG 角色",venue:"高雄美麗島捷運站（A 區＋橘線廊道）",day:"海報標示 4 月 12–13 日",poster:"../a/acg.jpg",vp:"mld",story:"海報內容：室內動漫市集、舞台互動 party、體驗活動，包含 Coser 小白一條龍與 Coser 快速體驗。"},
+ {id:"p2503",ym:"2025-03",date:"2025.03",title:"高雄新光三越 Coser 幻日祭",venue:"高雄新光三越",pending:true,story:"兔彼樂 2025 年度回顧標示：約 8,000 人次參與。細節待主辦方補上。"},
+ {id:"p2506",ym:"2025-06",date:"2025.06",title:"高雄火車站 幻日祭動漫市集",venue:"高雄火車站",pending:true,story:"兔彼樂 2025 年度回顧列出的場次，細節待主辦方補上。"},
+ {id:"p2507",ym:"2025-07",date:"2025.07",title:"Coser 幻日祭（美麗島大型舞台）",venue:"墨凡美麗島商場（高雄美麗島站）",day:"公開資料：7 月 12–13 日",pending:true,partners:"場地：墨凡美麗島商場",story:"公開資料：Coser 走秀、動漫樂團現場演奏、地下偶像 LIVE、Coser 隨機舞蹈，與玩玩具市集、耶市集同期。"},
+ {id:"p2508",ym:"2025-08",date:"2025.08",title:"夢想啟動祭｜幻日祭 × 耶市集 × 夏日甜點祭",venue:"高雄車站北側",day:"公開報導：8 月 2–3 日",pending:true,story:"報導內容：Coser 亮相秀、達人秀、大型舞台表演與隨機舞蹈，為新手提供妝髮造型、服裝與攝影的一條龍服務，任何人都能參加。"},
+ {id:"p2509",ym:"2025-09",date:"2025.09",title:"Coser 幻日祭校園市集",venue:"雲林科技大學",pending:true,partners:"合作：雲林科技大學（第四屆雲林影展期間，兔彼樂 2025 年度回顧）",story:"公開資料：校園市集與大賽招募。"},
+ {id:"p2510",ym:"2025-10",date:"2025.10",title:"幻日祭動漫主題市集（台中火車站）",venue:"台中火車站",day:"公開資料：10 月 18–19 日",pending:true},
+ {id:"p2510v",ym:"2025-10",date:"2025.10",title:"幻日祭／超動漫萬聖節遊行",venue:"夢時代購物中心 時代廣場",pending:true,story:"兔彼樂 2025 年度回顧列出的場次，細節待主辦方補上。"},
+ {id:"p2511",ym:"2025-11",date:"2025.11",title:"幻日祭台中場戶外市集",venue:"站前秀泰",pending:true},
+ {id:"p2601",ym:"2026-01",date:"2026.01",title:"幻日祭 純市集（美麗島橘線場）",venue:"高雄美麗島捷運站橘線",day:"公開資料：1 月 31 日–2 月 1 日",pending:true,partners:"主辦：兔彼樂共創活動有限公司（本場獨立招募）　協辦：全台市集藝文創作資訊中心",story:"活動頁標示：ACG 二手・同人創作市集，本場次為純市集，每日 11:00–18:00。"},
+ {id:"p2610",ym:"2026-10",date:"2026.10",title:"幻日祭斗南動漫主題市集",venue:"雲林斗南車站旁七號倉庫",day:"公開資料：10 月 31 日",pending:true}
 ];
-const LATER=["2024.08 Q萌派對","2024.09 英雄學院風","2024.11 動漫二創交流派對","2025–2026 …"];
+const MEDIA0=[
+ {id:"m1",ev:"s2403",outlet:"Paradaily",date:"2024-03-22",title:"KIRABASE 參戰高雄駅一番街 Coser 春日祭！為大家帶來最閃亮的演出！",url:"https://news.para-daily.com/2024/03/22/kirabase-kaohsiung-coser-event/"},
+ {id:"m2",ev:"p2507",outlet:"墨凡美麗島（場地方）",date:"2025-07-22",title:"墨凡美麗島 X Coser 幻日祭三檔人氣市集",url:"https://www.mofan.co.com/news-detail/112/"},
+ {id:"m4",ev:"s2407",outlet:"ONEXONE 萬萬影響力",date:"2024-07-31",title:"直播訪談（出自兔彼樂 2024 年度回顧，連結待補）",url:""},
+ {id:"m5",ev:"s2408",outlet:"港都新聞",date:"2024-08",title:"COSER 幻日祭採訪（出自兔彼樂 2024 年度回顧，連結待補）",url:""},
+ {id:"m3",ev:"p2508",outlet:"基督教今日報",date:"2025-09-01",title:"當動漫遇見福音，陪伴年輕人走入信仰與人群！244計劃打造「幻日祭」",url:"https://cdn-news.org/News.aspx?EntityID=News&PK=00000000a47b7eaebe284a6bd8310d4d8c36ae0e3f4fb991"}
+];
+const YC={"2024":"#3ec6e0","2025":"#ff8fb3","2026":"#ffc94d"};
+const ST=ST0.map((x,i)=>({...x,_i:i,c:YC[(x.ym||"").slice(0,4)]||"#a58cff"})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i);
+const LINKS={s2403:[{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
 const WX0=380,GAP=760,WORLD=WX0+GAP*(ST.length+1)+300;
 ST.forEach((s,i)=>s.x=WX0+GAP*(i+1)-200);
 const IMG={};const img=src=>IMG[src]||(IMG[src]=Object.assign(new Image(),{src}));
@@ -80,7 +107,7 @@ const PAST=["#ffd1dc","#cfe9ff","#e4d7ff","#d4f5e6","#fff0b8","#ffd9b8"];
 const BLD=[];for(let x=-300;x<WORLD+300;x+=60+rnd()*60){const w=70+rnd()*70;BLD.push({x,w,h:110+rnd()*150,c:PAST[(rnd()*6)|0],win:rnd()});x+=w-60}
 const TREES=[];for(let x=120;x<WORLD;x+=240+rnd()*160)TREES.push({x,r:34+rnd()*18,k:rnd()});
 const CLOUDS=[];for(let i=0;i<16;i++)CLOUDS.push({x:rnd()*WORLD*.5,y:30+rnd()*120,s:.7+rnd()*.9});
-const BAL=[];for(let i=0;i<26;i++)BAL.push({x:300+rnd()*(WORLD-600),y:20+rnd()*140,c:["#ff8fb3","#ffc94d","#6fd6c4","#a58cff","#ff9d5c"][(rnd()*5)|0],p:rnd()*6});
+const BAL=[];for(let i=0;i<Math.round(WORLD/260);i++)BAL.push({x:300+rnd()*(WORLD-600),y:20+rnd()*140,c:["#ff8fb3","#ffc94d","#6fd6c4","#a58cff","#ff9d5c"][(rnd()*5)|0],p:rnd()*6});
 const INK="#4a2f5a";
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function fillStroke(f,lw=2.5){ctx.fillStyle=f;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=INK;ctx.stroke()}
@@ -120,9 +147,9 @@ function drawBooth(s,i,t){const cx=s.x-cam,by=GY+46;if(cx<-260||cx>VW+260)return
   const aw=w+20,ay=by-200,n=8;for(let k=0;k<n;k++){const x0=cx-aw/2+k*aw/n;ctx.beginPath();ctx.moveTo(x0,ay);ctx.lineTo(x0+aw/n,ay);ctx.lineTo(x0+aw/n,ay+38);ctx.arc(x0+aw/n/2,ay+38,aw/n/2,0,Math.PI);ctx.closePath();fillStroke(k%2?"#fff":s.c,2.5)}
   ctx.beginPath();rr(cx-aw/2,ay-8,aw,12,6);fillStroke(s.c);
   /* 海報板 */
-  const pw=124,py=ay-pw-24;ctx.beginPath();rr(cx-pw/2-6,py-6,pw+12,pw+12,12);fillStroke("#fff");ctx.save();rr(cx-pw/2,py,pw,pw,8);ctx.clip();ctx.fillStyle="#f6ecff";ctx.fillRect(cx-pw/2,py,pw,pw);drawImgFit(img(s.poster),cx-pw/2,py,pw,pw);ctx.restore();
+  const pw=124,py=ay-pw-24;ctx.beginPath();rr(cx-pw/2-6,py-6,pw+12,pw+12,12);fillStroke("#fff");ctx.save();rr(cx-pw/2,py,pw,pw,8);ctx.clip();ctx.fillStyle="#f6ecff";ctx.fillRect(cx-pw/2,py,pw,pw);if(s.poster)drawImgFit(img(s.poster),cx-pw/2,py,pw,pw);else{const g2=ctx.createLinearGradient(cx-pw/2,py,cx+pw/2,py+pw);g2.addColorStop(0,"#ffe9f2");g2.addColorStop(1,"#e4dcff");ctx.fillStyle=g2;ctx.fillRect(cx-pw/2,py,pw,pw);ctx.fillStyle=INK;ctx.textAlign="center";ctx.font="900 26px 'Noto Sans TC'";ctx.fillText(s.date,cx,py+pw/2-6);ctx.font="700 13px 'Noto Sans TC'";ctx.fillText("海報待補",cx,py+pw/2+16)}ctx.restore();
   /* 日期牌 */
-  ctx.beginPath();rr(cx-62,py-40,124,32,16);fillStroke(s.c);ctx.fillStyle=INK;ctx.font="900 20px 'Noto Sans TC'";ctx.textAlign="center";ctx.fillText(s.date,cx,py-17);
+  ctx.beginPath();rr(cx-62,py-40,124,32,16);fillStroke(s.c);ctx.fillStyle=INK;ctx.font="900 20px 'Noto Sans TC'";ctx.textAlign="center";ctx.fillText(s.date,cx,py-17);if(s.pending){ctx.beginPath();rr(cx+34,py-52,64,22,11);fillStroke("#fff0b8",2);ctx.fillStyle=INK;ctx.font="900 12px 'Noto Sans TC'";ctx.fillText("待確認",cx+66,py-37)}
   /* 場名 */
   ctx.beginPath();rr(cx-w/2+4,by+8,w-8,30,10);fillStroke("#fff7e8");ctx.fillStyle=INK;ctx.font="900 14px 'Noto Sans TC'";const tt=s.title.length>13?s.title.slice(0,13)+"…":s.title;ctx.fillText(tt,cx,by+28);
   /* 旁邊小裝飾：燈串 */
@@ -140,13 +167,27 @@ function drawNPC(n,t){const x=n.x-cam,y=GY+62;if(x<-60||x>VW+60)return;const bob
 function drawSpark(s,t){if(found.has(s.id))return;const x=s.spark.x-cam,y=GY+10-Math.abs(Math.sin(t*2))*8;if(x<-30||x>VW+30)return;const r=11+Math.sin(t*5)*3;ctx.save();ctx.translate(x,y);ctx.rotate(t);ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rad=k%2?r*.45:r;ctx[k?"lineTo":"moveTo"](Math.cos(a)*rad,Math.sin(a)*rad)}ctx.closePath();fillStroke("#fff6a8",2);ctx.restore()}
 function drawSigns(){
   const sx=WX0-120-cam;if(sx>-200&&sx<VW+200){ctx.beginPath();ctx.rect(sx-4,GY-70,8,116);fillStroke("#c98f5a",2.5);ctx.beginPath();rr(sx-92,GY-130,184,64,14);fillStroke("#fff7e8");ctx.fillStyle=INK;ctx.textAlign="center";ctx.font="900 17px 'Noto Sans TC'";ctx.fillText("幻日拾光",sx,GY-104);ctx.font="700 13px 'Noto Sans TC'";ctx.fillText("往右走，一路看到現在 ▶",sx,GY-82)}
-  const ex=WX0+GAP*(ST.length+1)-cam;if(ex>-240&&ex<VW+240){ctx.beginPath();ctx.rect(ex-4,GY-70,8,116);fillStroke("#c98f5a",2.5);ctx.beginPath();rr(ex-110,GY-160,220,94,14);fillStroke("#fff7e8");ctx.fillStyle=INK;ctx.textAlign="center";ctx.font="900 16px 'Noto Sans TC'";ctx.fillText("之後的場次",ex,GY-132);ctx.font="700 13px 'Noto Sans TC'";LATER.forEach((l,k)=>ctx.fillText(l,ex,GY-110+k*15-(k?0:0)+(k?0:0)))}}
+  const ex=WX0+GAP*(ST.length+1)-cam;if(ex>-240&&ex<VW+240){ctx.beginPath();ctx.rect(ex-4,GY-70,8,116);fillStroke("#c98f5a",2.5);ctx.beginPath();rr(ex-110,GY-160,220,94,14);fillStroke("#fff7e8");ctx.fillStyle=INK;ctx.textAlign="center";ctx.font="900 16px 'Noto Sans TC'";ctx.fillText("走到這裡了！",ex,GY-132);ctx.font="700 13px 'Noto Sans TC'";ctx.fillText("新的場次由主辦方補上",ex,GY-108);ctx.fillText("往回走，找找自己 ◀",ex,GY-90)}}
 function drawPlayer(t){const im=spr();const sp=pl.walk>0?im.side:(Math.abs(Math.sin(t))<2?im.side:im.front);const ph=120,x=pl.x-cam,fy=GY+66;
   const bob=pl.walk>0?Math.abs(Math.sin(t*12))*7:Math.sin(t*2)*2,jump=pl.jump>0?Math.sin(Math.min(1,pl.jump)*Math.PI)*46:0;
   ctx.fillStyle="rgba(74,47,90,.25)";ctx.beginPath();ctx.ellipse(x,fy+2,26,7,0,0,7);ctx.fill();
   if(!sp.complete||!sp.naturalWidth)return;const pw=ph*sp.naturalWidth/sp.naturalHeight;
   ctx.save();ctx.translate(x,fy-bob-jump);ctx.rotate(pl.walk>0?Math.sin(t*12)*.05:0);if(pl.dir>0)ctx.scale(-1,1);ctx.drawImage(sp,-pw/2,-ph,pw,ph);ctx.restore()}
 function drawBubble(t){if(!bubble)return;if(t>bubble.until){bubble=null;return}const x=bubble.x-cam,y=GY+62-120;ctx.font="900 15px 'Noto Sans TC'";const w=ctx.measureText(bubble.text).width+28;ctx.beginPath();rr(x-w/2,y-34,w,32,14);fillStroke("#fff");ctx.beginPath();ctx.moveTo(x-6,y-2);ctx.lineTo(x,y+8);ctx.lineTo(x+6,y-2);ctx.closePath();fillStroke("#fff",2.5);ctx.fillStyle="#fff";ctx.fillRect(x-4,y-5,8,5);ctx.fillStyle=INK;ctx.textAlign="center";ctx.fillText(bubble.text,x,y-13)}
+/* ---- 留言燈籠 ---- */
+let LAN=[];
+function hsh(str){let x=2166136261;for(let i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+const safe=u=>typeof u==="string"&&/^https:\/\//.test(u);
+function buildLan(){const out=[];visL(DB.wishes).forEach(w=>{const k=hsh(w.id||"x"),st=ST.find(q=>q.id===w.ev);const x=st?st.x+((k%9)-4)*58:300+(k%1000)/1000*(WORLD-600);out.push({w,x,y:56+((k>>8)%100)/100*Math.max(60,GY*.5),c:w.color&&/^#[0-9a-f]{6}$/i.test(w.color)?w.color:["#ff8fb3","#ffc94d","#6fd6c4","#a58cff","#ff9d5c"][k%5],p:(k%60)/10})});LAN=out}
+function drawLan(t){LAN.forEach(l=>{const x=l.x-cam,y=l.y+Math.sin(t*1.3+l.p)*6;if(x<-30||x>VW+30)return;ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-26);ctx.lineTo(x,y-14);ctx.stroke();ctx.beginPath();rr(x-13,y-14,26,32,10);fillStroke(l.c,2.5);ctx.fillStyle="rgba(255,255,255,.6)";ctx.fillRect(x-9,y-4,18,3);ctx.fillRect(x-9,y+6,18,3);ctx.beginPath();ctx.moveTo(x,y+18);ctx.lineTo(x,y+28);ctx.stroke()})}
+/* ---- 資料 ---- */
+const API="https://nayonqbzejoojexxxkyg.supabase.co/functions/v1/huanri-api";
+async function api(op,b){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op,...b})});let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||("http"+r.status));e.code=j.error||r.status;throw e}return j}
+const DB={memories:[],wishes:[],official:[],takedowns:[],media:[]};
+const takeSet=()=>new Set(DB.takedowns.map(x=>x.id));
+const visL=a=>{const t=takeSet();return a.filter(x=>!t.has(x.id))};
+async function loadAll(){for(const c of Object.keys(DB)){try{const j=await api("list",{coll:c});DB[c]=j.docs.map(d=>({id:d.id,...d.data}))}catch(e){}}buildLan()}
+loadAll();setInterval(loadAll,30000);
 /* ---- 迴圈 ---- */
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
@@ -156,7 +197,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   const tc=Math.max(0,Math.min(WORLD-VW,pl.x-VW/2+pl.dir*40));cam+=(tc-cam)*Math.min(1,dt*5);
   const p=Math.max(0,Math.min(1,(pl.x-WX0)/(WX0+GAP*(ST.length+1)-WX0)));
   ctx.setTransform(dpr*S,0,0,dpr*S,0,0);ctx.clearRect(0,0,VW,VH);
-  drawSky(p);drawFar();drawMid(T);drawGround();drawSigns();ST.forEach((s,i)=>drawBooth(s,i,T));
+  drawSky(p);drawFar();drawMid(T);drawGround();drawSigns();ST.forEach((s,i)=>drawBooth(s,i,T));drawLan(T);
   const list=[...NPCS.map(n=>({y:0,f:()=>drawNPC(n,T)})),{y:1,f:()=>ST.forEach(s=>drawSpark(s,T))},{y:2,f:()=>drawPlayer(T)}];list.forEach(o=>o.f());
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.l-=dt*1.1;if(q.l<=0){parts.splice(i,1);continue}q.vy+=420*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle=q.c;ctx.fillRect(q.x-cam-3,q.y-3,6,6);ctx.globalAlpha=1}
   drawBubble(T);updTL(p);autoOpen();
@@ -165,13 +206,14 @@ requestAnimationFrame(frame);
 /* ---- 操作 ---- */
 const toW=px=>px/S+cam;
 function hit(px,py){const wx=toW(px),wy=py/S;
+  for(const l of LAN){if(Math.hypot(wx-l.x,wy-l.y)<30)return{k:"lan",l,x:l.x}}
   for(const s of ST){if(!found.has(s.id)&&Math.hypot(wx-s.spark.x,wy-(GY+10))<34)return{k:"spark",s,x:s.spark.x}}
   for(const n of NPCS){if(Math.abs(wx-n.x)<24&&wy>GY-50&&wy<GY+70)return{k:"npc",n,x:n.x}}
   for(const s of ST){if(Math.abs(wx-s.x)<135&&wy>GY-330&&wy<GY+90)return{k:"booth",s,x:s.x}}
   return{k:"ground",x:wx}}
 let dragging=false;
 cv.addEventListener("pointerdown",e=>{if(sheetOpen)return;hideHint();const t=hit(e.clientX,e.clientY);dragging=true;cv.setPointerCapture(e.pointerId);
-  if(t.k==="ground"){pl.tx=t.x;pl.arrive=null}
+  if(t.k==="lan"){openLetter(t.l.w)}else if(t.k==="ground"){pl.tx=t.x;pl.arrive=null}
   else{const off=t.k==="booth"?0:(t.x<pl.x?40:-40);pl.tx=t.x+off;pl.arrive=()=>act(t)}});
 cv.addEventListener("pointermove",e=>{if(dragging&&!sheetOpen&&pl.arrive==null){pl.tx=toW(e.clientX)}});
 cv.addEventListener("pointerup",()=>dragging=false);cv.addEventListener("pointercancel",()=>dragging=false);
@@ -188,8 +230,8 @@ function autoOpen(){if(sheetOpen||pl.arrive||held||pl.tx!=null)return;const s=ST
 /* ---- 時間軸 ---- */
 const TL=$("#tl");
 ST.forEach(s=>TL.append(h("button",{class:"pill",type:"button","data-id":s.id,on:{click:()=>{hideHint();opened=s.id;pl.tx=s.x;pl.arrive=()=>openStation(s)}}},h("b",{text:s.date}),s.title.replace("Coser ","").slice(0,9))));
-TL.append(h("div",{class:"pill off"},h("b",{text:"之後"}),"下一版接上"));
-function updTL(){TL.querySelectorAll("[data-id]").forEach(b=>{const s=ST.find(q=>q.id===b.dataset.id);b.classList.toggle("on",Math.abs(pl.x-s.x)<300)})}
+
+let tlA=null;function updTL(){let best=null,bd=1e9;ST.forEach(q=>{const d=Math.abs(pl.x-q.x);if(d<bd){bd=d;best=q}});if(best&&best.id!==tlA){tlA=best.id;TL.querySelectorAll("[data-id]").forEach(b=>{const on=b.dataset.id===tlA;b.classList.toggle("on",on);if(on)TL.scrollTo({left:b.offsetLeft-70,behavior:"smooth"})})}}
 /* ---- 視窗 ---- */
 const LY=[];let ign=0;
 function pushL(k){try{history.pushState({s:1},"");LY.push(k)}catch(e){}}
@@ -201,18 +243,45 @@ function lbRaw(){$("#lb").classList.remove("on");$("#lb").textContent=""}
 function closeLb(){lbRaw();popL("lb")}
 function closeTop(){if($("#lb").classList.contains("on"))closeLb();else if(sheetOpen)closeSheet()}
 $("#shX").onclick=closeSheet;$("#veil").onclick=closeSheet;$("#lb").onclick=closeLb;
-function lightbox(src,t,sub){const lb=$("#lb");lb.textContent="";lb.append(h("div",{class:"cap",text:t||""}),h("img",{src,alt:t||""}),h("div",{class:"cap",style:"font-size:14px;font-weight:700",text:sub||""}),h("button",{class:"btn g",style:"max-width:260px",type:"button",text:"關閉"}));lb.querySelector("button").onclick=e=>{e.stopPropagation();closeLb()};lb.classList.add("on");if(!LY.includes("lb"))pushL("lb")}
-function openStation(s){
-  const ph=[s.poster,...((VP[s.vp]||{list:[]}).list)].filter(Boolean);
-  const body=[h("div",{style:"display:flex;gap:8px;align-items:center"},h("span",{class:"tag ok",text:"簡報確認"}),h("span",{class:"lead",text:s.date})),
+function lightbox(src,t,sub,story){const lb=$("#lb");lb.textContent="";lb.append(h("div",{class:"cap",text:t||""}),h("img",{src,alt:t||""}),h("div",{class:"cap",style:"font-size:14px;font-weight:700",text:sub||""}),story?h("div",{class:"st",text:story}):null,h("button",{class:"btn g",style:"max-width:260px",type:"button",text:"關閉"}));lb.querySelector("button").onclick=e=>{e.stopPropagation();closeLb()};lb.classList.add("on");if(!LY.includes("lb"))pushL("lb")}
+function openSheet(title,nodes){$("#shT").textContent=title;const b=$("#shB");b.textContent="";b.append(...nodes);b.scrollTop=0;if(!LY.includes("sheet"))pushL("sheet");sheetOpen=true;$("#veil").classList.add("on");$("#sheet").classList.add("on")}
+function stPhotos(s){const out=[];if(s.poster)out.push({src:s.poster,t:s.title,sub:"官方海報・"+s.date});
+  (VP[s.vp]?VP[s.vp].list:[]).forEach(p=>out.push({src:p,t:VP[s.vp].label,sub:"官方照片・場次待確認"}));
+  visL(DB.official).filter(o=>o.ev===s.id&&safe(o.url)).forEach(o=>out.push({src:o.url,t:o.caption||s.title,sub:"官方照片・"+s.date,story:o.story}));
+  visL(DB.memories).filter(m=>m.ev===s.id&&safe(m.url)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(m=>out.push({src:m.url,t:(m.nick||"匿名")+" 的回憶",sub:"參加者投稿",story:m.story}));
+  const seen=new Set();return out.filter(o=>seen.has(o.src)?false:(seen.add(o.src),true))}
+function openLetter(w){const st=ST.find(q=>q.id===w.ev);openSheet("留給幻日祭的話",[h("div",{class:"card"},h("p",{text:w.text||""})),h("p",{class:"lead",text:"— "+(w.nick||"匿名")+(st?"（"+st.date+" "+st.title+"）":"")})])}
+async function prep(file){if(!/^image\//.test(file.type))throw new Error("請選擇圖片檔");const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));if(!blob)throw new Error("圖片處理失敗");return blob}
+async function sha(buf){const d=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)}
+async function upload(blob){const buf=await blob.arrayBuffer(),id=await sha(buf),u=new Uint8Array(buf);let bin="";for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const j=await api("upload",{id,folder:"memories",b64:btoa(bin)});return{id:j.id||id,url:j.url}}
+function formFor(s){
+  const nick=h("input",{class:"in",maxlength:"20",placeholder:"暱稱（可不填）"}),txt=h("textarea",{class:"in",maxlength:"500",placeholder:"想對幻日祭說的話，或這張照片的故事"}),file=h("input",{type:"file",accept:"image/*",class:"in"}),msg=h("div",{class:"msg"});
+  const go=h("button",{class:"btn",type:"button",text:"掛上去"});
+  go.onclick=async()=>{const text=txt.value.trim(),f=file.files&&file.files[0];if(!text&&!f){msg.textContent="寫幾句話，或選一張照片。";return}go.disabled=true;msg.textContent="送出中…";
+    try{
+      if(f){const blob=await prep(f);const up=await upload(blob);let ex=null;try{ex=await api("get",{coll:"memories",id:up.id})}catch(e){}if(ex&&ex.exists){msg.textContent="這張照片已經在回憶裡了，不會重複放上去。";go.disabled=false;return}
+        const d={url:up.url,asset:up.id,nick:nick.value.trim(),ev:s.id,story:text,t:Date.now()};await api("set",{coll:"memories",id:up.id,data:d});DB.memories.push({id:up.id,...d})}
+      else{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const d={text,nick:nick.value.trim(),color:["#ff8fb3","#ffc94d","#6fd6c4","#a58cff","#ff9d5c"][Math.floor(Math.random()*5)],ev:s.id,t:Date.now()};await api("set",{coll:"wishes",id,data:d});DB.wishes.push({id,...d});buildLan()}
+      burst(pl.x,GY-60,s.c,40);txt.value="";file.value="";msg.textContent="已經掛上去了，謝謝你！";openStation(s,true)
+    }catch(e){msg.textContent="沒有成功，請稍後再試（"+(e&&e.code||e&&e.message||"錯誤")+"）";go.disabled=false}};
+  return h("div",{class:"card"},h("h3",{text:"我也在這一場"}),h("p",{class:"lead",style:"margin-bottom:8px",text:"留一句話會變成天空的燈籠；放照片會出現在這一場的相簿。不用登入。"}),h("div",{style:"display:flex;flex-direction:column;gap:8px"},nick,txt,file,msg,go))}
+function openStation(s,keep){
+  const ph=stPhotos(s);const ws=visL(DB.wishes).filter(w=>w.ev===s.id).sort((a,b)=>(b.t||0)-(a.t||0));
+  const med=MEDIA0.filter(m=>m.ev===s.id&&m.url&&!m.url.includes("para-daily")).map(m=>({t:m.outlet,u:m.url})).concat(visL(DB.media).filter(m=>m.ev===s.id&&safe(m.url)).map(m=>({t:m.outlet||"報導",u:m.url})),LINKS[s.id]||[]);
+  const body=[h("div",{style:"display:flex;gap:8px;align-items:center;flex-wrap:wrap"},h("span",{class:s.pending?"tag":"tag ok",text:s.pending?"待確認":"簡報確認"}),h("span",{class:"lead",text:s.date})),
    h("p",{class:"lead",text:"地點："+s.venue+(s.day?"　"+s.day:"")}),
+   s.partners?h("p",{class:"lead",text:s.partners}):null,
    h("div",{class:"card"},h("h3",{text:"這一場的故事"}),h("p",{text:s.story||"故事待確認。主辦方補上後會出現在這裡。"})),
    h("h3",{text:"照片",style:"margin:0"}),
-   h("div",{class:"grid"},ph.map((p,i)=>h("button",{class:"ph",type:"button",on:{click:()=>lightbox(p,s.title,i?"官方照片・場次待確認":"官方海報・"+s.date)}},h("img",{src:p,alt:s.title,loading:"lazy"}),h("span",{text:i?(VP[s.vp]||{}).label||"現場":"官方海報"})))),
-   h("h3",{text:"相關連結與報導",style:"margin:0"}),...(s.media&&s.media.length?s.media.map(m=>h("a",{class:"btn g",href:m.u,target:"_blank",rel:"noopener noreferrer",style:"font-size:15px",text:m.t+" ↗"})):[h("p",{class:"lead",text:"報導資料待確認。"})]),
-   h("a",{class:"btn g",href:ALBUM,target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿（Facebook）"})];
-  $("#shT").textContent=s.title;const b=$("#shB");b.textContent="";b.append(...body);b.scrollTop=0;
-  if(!LY.includes("sheet"))pushL("sheet");sheetOpen=true;$("#veil").classList.add("on");$("#sheet").classList.add("on")}
+   ph.length?h("div",{class:"grid"},ph.map(o=>h("button",{class:"ph",type:"button",on:{click:()=>lightbox(o.src,o.t,o.sub,o.story)}},h("img",{src:o.src,alt:o.t,loading:"lazy"}),h("span",{text:o.t.length>12?o.t.slice(0,12)+"…":o.t})))):h("p",{class:"lead",text:"照片待確認。"}),
+   ws.length?h("h3",{text:"大家的留言",style:"margin:0"}):null,
+   ...ws.slice(0,20).map(w=>h("div",{class:"card"},h("p",{text:w.text||""}),h("p",{class:"lead",style:"opacity:.6;font-size:13px",text:"— "+(w.nick||"匿名")}))),
+   h("h3",{text:"相關連結與報導",style:"margin:0"}),
+   ...(med.length?med.map(m=>h("a",{class:"btn g",href:m.u,target:"_blank",rel:"noopener noreferrer",style:"font-size:15px",text:m.t+" ↗"})):[h("p",{class:"lead",text:"報導資料待確認。"})]),
+   h("a",{class:"btn g",href:ALBUM,target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿（Facebook）"}),
+   formFor(s)];
+  if(keep&&sheetOpen){const t=$("#shB").scrollTop;$("#shT").textContent=s.title;const b=$("#shB");b.textContent="";b.append(...body.filter(Boolean));b.scrollTop=t;return}
+  openSheet(s.title,body.filter(Boolean))}
 $("#gt").textContent=gender==="f"?"換成男生":"換成女生";
 $("#gt").onclick=()=>{gender=gender==="f"?"m":"f";lss("xb_g",gender);$("#gt").textContent=gender==="f"?"換成男生":"換成女生";pl.jump=1;burst(pl.x,GY,"#ff8fb3",24)};
 </script></body></html>
