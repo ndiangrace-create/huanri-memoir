@@ -245,5 +245,6 @@ function setView(v){document.querySelectorAll(".view").forEach(e=>e.classList.to
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 /* ---- 主辦方登入 ---- */
 $("#adm").onclick=()=>{if(isAdmin){lss(AK,"");location.reload();return}const k=prompt("請輸入主辦方密碼");if(k){lss(AK,k.trim());location.reload()}};
+{let n=0,tm;$(".logo").addEventListener("click",()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,2500);if(n>=7){n=0;$("#adm").click()}})}
 (async()=>{render();loadAll();setInterval(loadAll,30000);if(lsg(AK)){try{isAdmin=!!(await api("admin_check")).ok}catch(e){}if(isAdmin){$("#adm").textContent="主辦方：登出";render()}else lss(AK,"")}})();
 </script></body></html>
