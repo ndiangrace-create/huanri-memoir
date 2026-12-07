@@ -1,2 +1,8 @@
 [build]
   publish = "."
+
+[[redirects]]
+  from = "/"
+  to = "/street/"
+  status = 302
+  force = true
