@@ -44,7 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9ad8ff;font-family:'N
 #lb .cap{color:#fff;font-weight:900;font-size:18px;text-align:center}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div class="top"><div class="bar"><div class="logo">幻日拾光</div><div class="sp"></div><button class="tg" id="gt">換成男生</button></div><div class="tl" id="tl"></div></div>
+<div class="top"><div class="bar"><a class="logo" href="/" style="text-decoration:none;color:inherit">◀ 相片牆</a><div class="sp"></div><button class="tg" id="gt">換成男生</button></div><div class="tl" id="tl"></div></div>
 <div class="hint" id="hint">按住左右箭頭走路。走到攤位前，按中間的「▲ 進入」<br>（或在畫面上往上滑）就能打開那一場。</div>
 <button class="arr" id="aL" aria-label="往左">◀</button><button class="go" id="aU" hidden aria-label="進入">▲<small>進入</small></button><button class="arr" id="aR" aria-label="往右">▶</button>
 <div id="veil"></div>
@@ -259,7 +259,7 @@ function stPhotos(s){const out=[];if(s.poster)out.push({src:s.poster,t:s.title,s
 function openLetter(w){const st=ST.find(q=>q.id===w.ev);openSheet("留給幻日祭的話",[h("div",{class:"card"},h("p",{text:w.text||""})),h("p",{class:"lead",text:"— "+(w.nick||"匿名")+(st?"（"+st.date+" "+st.title+"）":"")})])}
 async function prep(file){if(!/^image\//.test(file.type))throw new Error("請選擇圖片檔");const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));if(!blob)throw new Error("圖片處理失敗");return blob}
 async function sha(buf){const d=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)}
-async function upload(blob){const buf=await blob.arrayBuffer(),id=await sha(buf),u=new Uint8Array(buf);let bin="";for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const j=await api("upload",{id,folder:"memories",b64:btoa(bin)});return{id:j.id||id,url:j.url}}
+async function upload(blob){const buf=await blob.arrayBuffer(),id=await sha(buf),u=new Uint8Array(buf);let bin="";for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const j=await api("upload",{id,folder:"memories",b64:btoa(bin)});return{id,url:j.url}}
 function formFor(s){
   const nick=h("input",{class:"in",maxlength:"20",placeholder:"暱稱（可不填）"}),txt=h("textarea",{class:"in",maxlength:"500",placeholder:"想對幻日祭說的話，或這張照片的故事"}),file=h("input",{type:"file",accept:"image/*",class:"in"}),msg=h("div",{class:"msg"});
   const go=h("button",{class:"btn",type:"button",text:"掛上去"});
