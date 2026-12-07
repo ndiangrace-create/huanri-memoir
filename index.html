@@ -127,7 +127,7 @@ const vis=a=>{const t=tk();return a.filter(x=>!t.has(x.id))};
 function stations(){const cs=vis(DB.timeline).map(c=>({id:c.id,ym:c.ym||"2099-12",date:(c.ym||"").replace("-","."),title:c.title,venue:c.venue,story:c.story,pending:!!c.pending}));return ST0.concat(cs).map((s,i)=>({...s,_i:i})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i)}
 const stem=u=>"ph_"+u.split("/").pop().replace(/\.[a-z]+$/i,"").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
 function photos(s){const o=[];if(s.poster)o.push({pid:stem(s.poster),src:s.poster,t:s.title,sub:"官方海報・"+s.date});
- (VP[s.vp]?VP[s.vp].list:[]).forEach(p=>o.push({pid:stem(p),src:p,t:VP[s.vp].label,sub:"現場照片・場次待確認"}));
+ 
  vis(DB.official).filter(x=>x.ev===s.id&&safe(x.url)).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(x=>o.push({pid:x.id,src:x.url,t:x.caption||s.title,sub:"官方照片・"+s.date,story:x.story,doc:"official"}));
  vis(DB.memories).filter(x=>x.ev===s.id&&safe(x.url)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(x=>o.push({pid:x.id,src:x.url,t:(x.nick||"匿名")+" 的回憶",sub:"參加者投稿",story:x.story,doc:"memories"}));
  const seen=new Set();return o.filter(p=>seen.has(p.pid)?false:(seen.add(p.pid),true))}
