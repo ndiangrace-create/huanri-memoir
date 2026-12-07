@@ -87,7 +87,7 @@ const MEDIA0=[
 ];
 const YC={"2024":"#3ec6e0","2025":"#ff8fb3","2026":"#ffc94d"};
 const ST=ST0.map((x,i)=>({...x,_i:i,c:YC[(x.ym||"").slice(0,4)]||"#a58cff"})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i);
-const LINKS={s2403:[{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
+const LINKS={s2403:[{t:"第一屆春日祭相簿（Facebook）",u:"https://www.facebook.com/media/set/?vanity=2022TobeLoved&set=a.402921015679490&locale=zh_TW"},{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
 const WX0=380,GAP=430,WORLD=WX0+GAP*(ST.length+1)+300;
 ST.forEach((s,i)=>s.x=WX0+GAP*(i+1)-200);
 const IMG={};const img=src=>IMG[src]||(IMG[src]=Object.assign(new Image(),{src}));
