@@ -64,7 +64,7 @@ main{padding:10px 12px;display:flex;flex-direction:column;gap:18px}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;z-index:80;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
 .view{display:none;flex-direction:column;gap:14px}.view.on{display:flex}
 </style></head><body>
-<div class="bar"><div class="row1"><div class="logo">幻日拾光<small>幻日祭・祭典回憶錄</small></div><a class="go" href="/street/">去街道逛逛 ▶</a></div><div class="jump" id="jump"></div></div>
+<div class="bar"><div class="row1"><div class="logo">幻日拾光<small>幻日祭・祭典回憶錄</small></div><button class="go" id="tool" type="button" style="display:none;background:var(--sun)">🔧 主辦方</button><a class="go" href="/street/">去街道逛逛 ▶</a></div><div class="jump" id="jump"></div></div>
 <main>
 <p class="intro">從 2024 年的 Coser 春日祭，一路到現在的幻日祭。往下滑就能看到每一場，找到自己的話，在照片上按「+1 我也在這」。</p>
 <div class="view on" id="v-wall"></div>
@@ -170,6 +170,7 @@ function wall(){const root=$("#v-wall");root.textContent="";
    h("p",{class:"meta",text:"地點："+s.venue+(s.day?"　"+s.day:"")+(s.partners?"　"+s.partners:"")}),
    s.story?h("p",{class:"meta",text:s.story}):null,
    links.length?h("div",{class:"links"},links.map(l=>h("a",{class:"lk",href:l.u,target:"_blank",rel:"noopener noreferrer",text:l.t+" ↗"}))):null,
+   isAdmin?h("button",{class:"btn m",type:"button",style:"margin-top:8px",text:"＋ 上傳官方照片到這一場",on:{click:()=>upSheet(s.id)}}):null,
    ph.length?g:h("div",{class:"empty"},"這一場的照片等你放上來！",h("br"),"找到自己就按「＋ 我也在這裡」"),
    h("a",{class:"lk",style:"margin-top:8px",href:(s.id==="s2403"?LINKS.s2403[0].u:ALBUM),target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿 ↗"})))})}
 function jumpBar(){const j=$("#jump");if(j._n===stations().length+"")return;j._n=stations().length+"";j.textContent="";stations().forEach(s=>j.append(h("button",{type:"button","data-id":s.id,text:s.date+(s.pending?"?":""),on:{click:()=>{setView("wall");const e=$("#st-"+s.id);e&&e.scrollIntoView({behavior:"smooth",block:"start"})}}})))}
@@ -224,6 +225,11 @@ function adminPanel(){const box=h("div",{class:"sec"},h("h2",{text:"🔧 主辦�
   h("hr"),h("div",{class:"lab",text:"上傳官方照片"}),sel,cap,pk,files,up,fm,
   h("hr"),h("div",{class:"lab",text:"新增場次"}),ym,ti,ve,addSt,
   h("hr"),h("div",{class:"lab",text:"新增報導連結"}),msel,ou,ur,addM));return box}
+function upSheet(ev){const files=h("input",{type:"file",accept:"image/*",multiple:true,style:"display:none"}),fm=h("div",{class:"msg"}),cap=h("input",{class:"in",placeholder:"照片說明（可不填）"}),cnt2=h("div",{class:"meta",text:"尚未選照片"});
+ files.onchange=()=>cnt2.textContent="已選 "+files.files.length+" 張";
+ const pk=h("button",{class:"btn g",type:"button",text:"📷 選擇照片（可多選）",on:{click:()=>files.click()}});
+ const up=h("button",{class:"btn m",type:"button",text:"開始上傳",on:{click:async()=>{const fs=[...files.files];if(!fs.length){fm.textContent="請先選照片。";return}up.disabled=true;let n=0;for(const f of fs){try{fm.textContent="上傳 "+(n+1)+" / "+fs.length+"…";const{blob,id}=await prep(f);const u=await upload(blob,id,"official");await api("set",{coll:"official",id,data:{url:u.url,ev,caption:cap.value.trim(),t:Date.now()+n}});n++}catch(e){fm.textContent="第 "+(n+1)+" 張沒成功（"+(e.code||e.message)+"）"}}fm.textContent="完成，共上傳 "+n+" 張。";up.disabled=false;files.value="";loadAll()}}});
+ const st=stations().find(x=>x.id===ev);openSheet("上傳到："+(st?st.date+" "+st.title:""),[cap,pk,files,cnt2,up,fm])}
 /* ---- 上傳與表單 ---- */
 async function prep(file){if(!/^image\//.test(file.type))throw new Error("請選擇圖片檔");const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));if(!blob)throw new Error("圖片處理失敗");const buf=await blob.arrayBuffer(),d=await crypto.subtle.digest("SHA-256",buf);return{blob,id:Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,40)}}
 async function upload(blob,id,folder){const u=new Uint8Array(await blob.arrayBuffer());let bin="";for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));const j=await api("upload",{id,folder,b64:btoa(bin)});return{url:j.url}}
@@ -239,6 +245,7 @@ function openForm(evId){
    else{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),d={text,nick:nick.value.trim(),color:"#ff8fb3",ev:sel.value,t:Date.now()};await api("set",{coll:"wishes",id,data:d});DB.wishes.push({id,...d})}
    closeSheet();render(true);toast("已經放上去了，謝謝你！")}catch(e){msg.textContent="沒有成功，請稍後再試（"+(e.code||e.message||"錯誤")+"）";go.disabled=false}};
  openSheet("我也在這裡",[h("p",{class:"meta",style:"margin:0",text:"放一張照片，或留一句話，不用登入。照片會出現在那一場的相片牆，留言會出現在留言牆。"}),h("div",{class:"lab",text:"哪一場？"}),sel,nick,txt,pk,file,prev,msg,go])}
+$("#tool").onclick=()=>openSheet("主辦方工具",[adminPanel()]);
 $("#fab").onclick=()=>{let cur="";document.querySelectorAll("#v-wall .sec").forEach(e=>{if(e.getBoundingClientRect().top<160)cur=e.dataset.id});openForm(cur)};
 /* ---- 分頁 ---- */
 function setView(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#jump").style.display=v==="wall"?"flex":"none";scrollTo(0,0)}
@@ -246,5 +253,5 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setView(b.data
 /* ---- 主辦方登入 ---- */
 $("#adm").onclick=()=>{if(isAdmin){lss(AK,"");location.reload();return}const k=prompt("請輸入主辦方密碼");if(k){lss(AK,k.trim());location.reload()}};
 {let n=0,tm;$(".logo").addEventListener("click",()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,2500);if(n>=7){n=0;$("#adm").click()}})}
-(async()=>{render();loadAll();setInterval(loadAll,30000);if(lsg(AK)){try{isAdmin=!!(await api("admin_check")).ok}catch(e){}if(isAdmin){$("#adm").textContent="主辦方：登出";render()}else lss(AK,"")}})();
+(async()=>{render();loadAll();setInterval(loadAll,30000);if(lsg(AK)){try{isAdmin=!!(await api("admin_check")).ok}catch(e){}if(isAdmin){$("#adm").textContent="主辦方：登出";$("#tool").style.display="";render()}else lss(AK,"")}})();
 </script></body></html>
