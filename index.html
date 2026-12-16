@@ -84,6 +84,7 @@ const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v
 let tT;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2600)};
 const safe=u=>typeof u==="string"&&/^https:\/\//.test(u);
 const REG="https://2b-love.com";
+const UP0=()=>vis(DB.timeline).some(c=>c.up)?[]:UP;
 const UP=[
  {date:"待公布",title:"下一場幻日祭",venue:"場地與日期公布後會顯示在這裡",note:"想參加、擺攤或當 Coser，先到報名系統看最新場次。",url:REG}
 ];
@@ -128,7 +129,7 @@ async function loadAll(){await Promise.all(Object.keys(DB).map(async c=>{try{con
 const tk=()=>new Set(DB.takedowns.map(x=>x.id));
 const vis=a=>{const t=tk();return a.filter(x=>!t.has(x.id))};
 /* ---- 場次與照片 ---- */
-function stations(){const cs=vis(DB.timeline).map(c=>({id:c.id,ym:c.ym||"2099-12",date:(c.ym||"").replace("-","."),title:c.title,venue:c.venue,story:c.story,pending:!!c.pending}));return ST0.concat(cs).map((s,i)=>({...s,_i:i})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i)}
+function stations(){const cs=vis(DB.timeline).filter(c=>!c.up).map(c=>({id:c.id,ym:c.ym||"2099-12",date:(c.ym||"").replace("-","."),title:c.title,venue:c.venue,story:c.story,pending:!!c.pending}));return ST0.concat(cs).map((s,i)=>({...s,_i:i})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i)}
 const stem=u=>"ph_"+u.split("/").pop().replace(/\.[a-z]+$/i,"").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
 function photos(s){const o=[];if(s.poster)o.push({pid:stem(s.poster),src:s.poster,t:s.title,sub:"官方海報・"+s.date});
  
@@ -180,7 +181,7 @@ function wall(){const root=$("#v-wall");root.textContent="";
 function upcoming(){const root=$("#v-wall");
  root.append(h("section",{class:"sec",id:"st-up",style:"background:#e8fff9"},h("h2",{},h("span",{class:"tag p",text:"接下來"}),"近期場次・報名"),
   h("p",{class:"meta",text:"想來玩、想擺攤、想當 Coser，都從這裡報名。"}),
-  UP.map(u=>h("div",{class:"card",style:"margin-top:8px"},h("p",{style:"font-weight:900",text:u.date+"　"+u.title}),h("p",{class:"meta",text:"地點："+u.venue}),u.note?h("p",{class:"meta",text:u.note}):null,u.url?h("a",{class:"btn",style:"margin-top:8px",href:u.url,target:"_blank",rel:"noopener noreferrer",text:"前往報名 ↗"}):null))))}
+  (vis(DB.timeline).filter(c=>c.up).sort((a,b)=>(a.t||0)-(b.t||0)).map(c=>({...c,id:c.id})).concat(UP0())).map(u=>h("div",{class:"card",style:"margin-top:8px"},h("p",{style:"font-weight:900",text:u.date+"　"+u.title}),h("p",{class:"meta",text:"地點："+u.venue}),u.note?h("p",{class:"meta",text:u.note}):null,u.url?h("a",{class:"btn",style:"margin-top:8px",href:u.url,target:"_blank",rel:"noopener noreferrer",text:"前往報名 ↗"}):null,isAdmin&&u.id?h("button",{class:"btn g",type:"button",style:"margin-top:8px",text:"刪除這個場次",on:{click:async()=>{try{await api("delete",{coll:"timeline",id:u.id});DB.timeline=DB.timeline.filter(x=>x.id!==u.id);render(true)}catch(e){toast("沒有成功")}}}}):null))))}
 function jumpBar(){const j=$("#jump");if(j._n===stations().length+"")return;j._n=stations().length+"";j.textContent="";stations().forEach(s=>j.append(h("button",{type:"button","data-id":s.id,text:s.date+(s.pending?"?":""),on:{click:()=>{setView("wall");const e=$("#st-"+s.id);e&&e.scrollIntoView({behavior:"smooth",block:"start"})}}})))}
 addEventListener("scroll",()=>{if(!$("#v-wall").classList.contains("on"))return;let cur=null;document.querySelectorAll("#v-wall .sec").forEach(e=>{if(e.getBoundingClientRect().top<140)cur=e.dataset.id});document.querySelectorAll("#jump button").forEach(b=>{const on=b.dataset.id===cur;if(on&&!b.classList.contains("on")){const j=$("#jump");j.scrollTo({left:b.offsetLeft-80,behavior:"smooth"})}b.classList.toggle("on",on)})},{passive:true});
 /* ---- 留言牆 ---- */
@@ -225,6 +226,8 @@ function adminPanel(){const box=h("div",{class:"sec"},h("h2",{text:"🔧 主辦�
  /* 新增場次 */
  const ym=h("input",{class:"in",type:"month"}),ti=h("input",{class:"in",placeholder:"場次名稱"}),ve=h("input",{class:"in",placeholder:"地點"});
  const addSt=h("button",{class:"btn g",type:"button",text:"新增場次",on:{click:async()=>{if(!ym.value||!ti.value.trim()){toast("請填月份與名稱");return}try{await api("set",{coll:"timeline",id:"t"+Date.now().toString(36),data:{ym:ym.value,title:ti.value.trim(),venue:ve.value.trim(),t:Date.now()}});toast("已新增");ti.value=ve.value="";loadAll()}catch(e){toast("沒有成功")}}}});
+ const ud=h("input",{class:"in",placeholder:"日期（例：2027.03.20–21）"}),ut=h("input",{class:"in",placeholder:"場次名稱"}),uv=h("input",{class:"in",placeholder:"地點"}),un=h("input",{class:"in",placeholder:"說明（可不填）"}),ul=h("input",{class:"in",placeholder:"報名連結（https:// 開頭，可不填，預設報名系統）"});
+ const addU=h("button",{class:"btn m",type:"button",text:"新增可報名場次",on:{click:async()=>{if(!ud.value.trim()||!ut.value.trim()){toast("請填日期與名稱");return}const url=ul.value.trim()||REG;if(!url.startsWith("https://")){toast("連結要 https:// 開頭");return}try{await api("set",{coll:"timeline",id:"u"+Date.now().toString(36),data:{up:true,date:ud.value.trim(),title:ut.value.trim(),venue:uv.value.trim()||"待公布",note:un.value.trim(),url,t:Date.now()}});toast("已新增");ud.value=ut.value=uv.value=un.value=ul.value="";loadAll()}catch(e){toast("沒有成功")}}}});
  /* 新增報導 */
  const msel=h("select",{class:"in"},stations().map(s=>h("option",{value:s.id,text:s.date+" "+s.title}))),ou=h("input",{class:"in",placeholder:"媒體名稱"}),ur=h("input",{class:"in",placeholder:"網址（https:// 開頭）"});
  const addM=h("button",{class:"btn g",type:"button",text:"新增報導連結",on:{click:async()=>{if(!ou.value.trim()||!ur.value.startsWith("https://")){toast("請填媒體名稱與 https 網址");return}try{await api("set",{coll:"media",id:"m"+Date.now().toString(36),data:{ev:msel.value,outlet:ou.value.trim(),url:ur.value.trim(),t:Date.now()}});toast("已新增");ou.value=ur.value="";loadAll()}catch(e){toast("沒有成功")}}}});
@@ -232,6 +235,7 @@ function adminPanel(){const box=h("div",{class:"sec"},h("h2",{text:"🔧 主辦�
   h("div",{class:"lab",text:"開獎"}),prize,h("div",{class:"lab",text:"抽幾位"}),num,draw,out,pub,
   h("hr"),h("div",{class:"lab",text:"上傳官方照片"}),sel,cap,pk,files,up,fm,
   h("hr"),h("div",{class:"lab",text:"新增場次"}),ym,ti,ve,addSt,
+  h("hr"),h("div",{class:"lab",text:"新增「可報名場次」"}),ud,ut,uv,un,ul,addU,
   h("hr"),h("div",{class:"lab",text:"新增報導連結"}),msel,ou,ur,addM));return box}
 function upSheet(ev){const files=h("input",{type:"file",accept:"image/*",multiple:true,style:"display:none"}),fm=h("div",{class:"msg"}),cap=h("input",{class:"in",placeholder:"照片說明（可不填）"}),cnt2=h("div",{class:"meta",text:"尚未選照片"});
  files.onchange=()=>cnt2.textContent="已選 "+files.files.length+" 張";
