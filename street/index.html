@@ -88,7 +88,7 @@ const MEDIA0=[
 const YC={"2024":"#3ec6e0","2025":"#ff8fb3","2026":"#ffc94d"};
 const ST=ST0.map((x,i)=>({...x,_i:i,c:YC[(x.ym||"").slice(0,4)]||"#a58cff"})).sort((a,b)=>a.ym<b.ym?-1:a.ym>b.ym?1:a._i-b._i);
 const LINKS={s2403:[{t:"第一屆春日祭相簿（Facebook）",u:"https://www.facebook.com/media/set/?vanity=2022TobeLoved&set=a.402921015679490&locale=zh_TW"},{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
-const WX0=380,GAP=430,WORLD=WX0+GAP*(ST.length+1)+300;
+const WX0=380,GAP=300,WORLD=WX0+GAP*(ST.length+1)+300;
 ST.forEach((s,i)=>s.x=WX0+GAP*(i+1)-200);
 const IMG={};const img=src=>IMG[src]||(IMG[src]=Object.assign(new Image(),{src}));
 let gender=lsg("xb_g")==="m"?"m":"f";
@@ -192,7 +192,7 @@ loadAll();setInterval(loadAll,30000);
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   let mv=held;if(!mv&&pl.tx!=null){const d=pl.tx-pl.x;if(Math.abs(d)<10){pl.tx=null;const f=pl.arrive;pl.arrive=null;pl.jump=1;if(f)f()}else mv=Math.sign(d)}
-  if(mv){pl.x+=mv*390*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
+  if(mv){pl.x+=mv*560*dt;pl.dir=mv;pl.walk=1}else pl.walk=0;pl.x=Math.max(120,Math.min(WORLD-120,pl.x));
   if(pl.jump>0)pl.jump=Math.max(0,pl.jump-dt*2.6);
   const tc=Math.max(0,Math.min(WORLD-VW,pl.x-VW/2+pl.dir*40));cam+=(tc-cam)*Math.min(1,dt*5);
   const p=Math.max(0,Math.min(1,(pl.x-WX0)/(WX0+GAP*(ST.length+1)-WX0)));
@@ -235,7 +235,7 @@ let opened=null;
 function autoOpen(){if(sheetOpen||pl.arrive||held||pl.tx!=null)return;const s=ST.find(s=>Math.abs(pl.x-s.x)<24);if(s&&opened!==s.id){opened=s.id;burst(s.x,GY-60,s.c,30);openStation(s)}else if(!s&&opened&&!ST.some(q=>Math.abs(pl.x-q.x)<130))opened=null}
 /* ---- 時間軸 ---- */
 const TL=$("#tl");
-ST.forEach(s=>TL.append(h("button",{class:"pill",type:"button","data-id":s.id,on:{click:()=>{hideHint();opened=s.id;pl.tx=s.x;pl.arrive=null}}},h("b",{text:s.date}),s.title.replace("Coser ","").slice(0,9))));
+ST.forEach(s=>TL.append(h("button",{class:"pill",type:"button","data-id":s.id,on:{click:()=>{hideHint();opened=s.id;pl.x=s.x;pl.tx=null;pl.arrive=null;pl.dir=1;pl.jump=1}}},h("b",{text:s.date}),s.title.replace("Coser ","").slice(0,9))));
 
 let tlA=null;function updTL(){let best=null,bd=1e9;ST.forEach(q=>{const d=Math.abs(pl.x-q.x);if(d<bd){bd=d;best=q}});if(best&&best.id!==tlA){tlA=best.id;TL.querySelectorAll("[data-id]").forEach(b=>{const on=b.dataset.id===tlA;b.classList.toggle("on",on);if(on)TL.scrollTo({left:b.offsetLeft-70,behavior:"smooth"})})}}
 /* ---- 視窗 ---- */

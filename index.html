@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>幻日拾光｜祭典回憶錄</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>幻日祭官方網站</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
 :root{--ink:#4a2f5a;--cream:#fff7e8;--pink:#ff8fb3;--mint:#6fd6c4;--sun:#ffc94d;--lilac:#a58cff;--sky:#bfe6ff}
@@ -64,9 +64,9 @@ main{padding:10px 12px;display:flex;flex-direction:column;gap:18px}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;z-index:80;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
 .view{display:none;flex-direction:column;gap:14px}.view.on{display:flex}
 </style></head><body>
-<div class="bar"><div class="row1"><div class="logo">幻日拾光<small>幻日祭・祭典回憶錄</small></div><button class="go" id="tool" type="button" style="display:none;background:var(--sun)">🔧 主辦方</button><a class="go" href="/street/">去街道逛逛 ▶</a></div><div class="jump" id="jump"></div></div>
+<div class="bar"><div class="row1"><div class="logo">幻日祭<small>官方網站・幻日拾光回憶錄</small></div><button class="go" id="tool" type="button" style="display:none;background:var(--sun)">🔧 主辦方</button><a class="go" href="/street/">去街道逛逛 ▶</a></div><div class="jump" id="jump"></div></div>
 <main>
-<p class="intro">從 2024 年的 Coser 春日祭，一路到現在的幻日祭。往下滑就能看到每一場，找到自己的話，在照片上按「+1 我也在這」。</p>
+<p class="intro">幻日祭是以動漫、Cosplay、遊戲為核心的主題活動。往下滑，從 2024 年的 Coser 春日祭看到現在；最下面是接下來可以報名的場次。</p>
 <div class="view on" id="v-wall"></div>
 <div class="view" id="v-wish"></div>
 <div class="view" id="v-vote"></div>
@@ -83,6 +83,10 @@ const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in(a||{})){if
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let tT;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2600)};
 const safe=u=>typeof u==="string"&&/^https:\/\//.test(u);
+const REG="https://2b-love.com";
+const UP=[
+ {date:"待公布",title:"下一場幻日祭",venue:"場地與日期公布後會顯示在這裡",note:"想參加、擺攤或當 Coser，先到報名系統看最新場次。",url:REG}
+];
 const ALBUM="https://www.facebook.com/share/1MqYUzZwWk/";
 /* ---- 場次資料 ---- */
 const VP={krw:{label:"高雄火車站捷運站現場",list:["a/krw-crowd.jpg","a/krw-stall.jpg"]},mld:{label:"高雄美麗島捷運站現場",list:["a/mld-group.jpg","a/mld-crowd.jpg","a/mld-stall.jpg"]},sk:{label:"高雄左營新光三越本館現場",list:["a/sk-group.jpg","a/sk-hall.jpg","a/sk-stage.jpg","a/sk-market.jpg"]}};
@@ -156,7 +160,7 @@ function lightbox(p){const lb=$("#lb");lb.textContent="";
   h("button",{class:"btn g",type:"button",style:"max-width:380px",text:"關閉",on:{click:e=>{e.stopPropagation();closeLb()}}}));
  lb.classList.add("on");if(!LY.includes("lb"))pushL("lb")}
 /* ---- 相片牆 ---- */
-function render(soft){const y=scrollY;wall();wishes();vote();jumpBar();if(soft)scrollTo(0,y)}
+function render(soft){const y=scrollY;wall();upcoming();wishes();vote();jumpBar();if(soft)scrollTo(0,y)}
 function wall(){const root=$("#v-wall");root.textContent="";
  stations().forEach(s=>{const ph=photos(s);
   const med=MEDIA0.filter(m=>m.ev===s.id).map(m=>({t:m.outlet,u:m.url})).concat(vis(DB.media).filter(m=>m.ev===s.id&&safe(m.url)).map(m=>({t:m.outlet||"報導",u:m.url})));
@@ -173,6 +177,10 @@ function wall(){const root=$("#v-wall");root.textContent="";
    isAdmin?h("button",{class:"btn m",type:"button",style:"margin-top:8px",text:"＋ 上傳官方照片到這一場",on:{click:()=>upSheet(s.id)}}):null,
    ph.length?g:h("div",{class:"empty"},"這一場的照片等你放上來！",h("br"),"找到自己就按「＋ 我也在這裡」"),
    h("a",{class:"lk",style:"margin-top:8px",href:(s.id==="s2403"?LINKS.s2403[0].u:ALBUM),target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿 ↗"})))})}
+function upcoming(){const root=$("#v-wall");
+ root.append(h("section",{class:"sec",id:"st-up",style:"background:#e8fff9"},h("h2",{},h("span",{class:"tag p",text:"接下來"}),"近期場次・報名"),
+  h("p",{class:"meta",text:"想來玩、想擺攤、想當 Coser，都從這裡報名。"}),
+  UP.map(u=>h("div",{class:"card",style:"margin-top:8px"},h("p",{style:"font-weight:900",text:u.date+"　"+u.title}),h("p",{class:"meta",text:"地點："+u.venue}),u.note?h("p",{class:"meta",text:u.note}):null,u.url?h("a",{class:"btn",style:"margin-top:8px",href:u.url,target:"_blank",rel:"noopener noreferrer",text:"前往報名 ↗"}):null))))}
 function jumpBar(){const j=$("#jump");if(j._n===stations().length+"")return;j._n=stations().length+"";j.textContent="";stations().forEach(s=>j.append(h("button",{type:"button","data-id":s.id,text:s.date+(s.pending?"?":""),on:{click:()=>{setView("wall");const e=$("#st-"+s.id);e&&e.scrollIntoView({behavior:"smooth",block:"start"})}}})))}
 addEventListener("scroll",()=>{if(!$("#v-wall").classList.contains("on"))return;let cur=null;document.querySelectorAll("#v-wall .sec").forEach(e=>{if(e.getBoundingClientRect().top<140)cur=e.dataset.id});document.querySelectorAll("#jump button").forEach(b=>{const on=b.dataset.id===cur;if(on&&!b.classList.contains("on")){const j=$("#jump");j.scrollTo({left:b.offsetLeft-80,behavior:"smooth"})}b.classList.toggle("on",on)})},{passive:true});
 /* ---- 留言牆 ---- */
