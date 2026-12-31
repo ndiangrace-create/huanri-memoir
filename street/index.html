@@ -183,7 +183,12 @@ function drawLan(t){LAN.forEach(l=>{const x=l.x-cam,y=l.y+Math.sin(t*1.3+l.p)*6;
 /* ---- 資料 ---- */
 const API="https://nayonqbzejoojexxxkyg.supabase.co/functions/v1/huanri-api";
 async function api(op,b){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op,...b})});let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||("http"+r.status));e.code=j.error||r.status;throw e}return j}
-const DB={memories:[],wishes:[],official:[],takedowns:[],media:[]};
+const DB={memories:[],wishes:[],official:[],takedowns:[],media:[],likes:[],here:[]};
+let DEV=(()=>{try{return localStorage.getItem("xb_dev")}catch(e){return null}})();if(!DEV||!/^[a-z0-9]{14}$/.test(DEV)){DEV=Array.from(crypto.getRandomValues(new Uint8Array(7))).map(b=>b.toString(36).padStart(2,"0")).join("").slice(0,14);try{localStorage.setItem("xb_dev",DEV)}catch(e){}}
+const cnt=(c,p)=>DB[c].filter(x=>x.pid===p).length,mine=(c,p)=>DB[c].some(x=>x.pid===p&&x.dev===DEV);
+async function react(c,p,upd){if(mine(c,p))return;const id=p+"_"+DEV,r={id,pid:p,dev:DEV};DB[c].push(r);upd();try{await api("set",{coll:c,id,data:{pid:p,dev:DEV}})}catch(e){if(e.code!=="exists"){DB[c]=DB[c].filter(x=>x!==r);upd()}}}
+const stem=u=>"ph_"+u.split("/").pop().replace(/\.[a-z]+$/i,"").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
+function rb(pid){const lk=h("button",{class:"btn",type:"button",style:"flex:1;padding:10px 4px;font-size:16px"}),hr=h("button",{class:"btn g",type:"button",style:"flex:1;padding:10px 4px;font-size:16px"});const u=()=>{lk.textContent=(mine("likes",pid)?"❤ 已按 ":"❤ 愛心 ")+cnt("likes",pid);hr.textContent=(mine("here",pid)?"✋ 已 +1 ":"✋ +1 我也在這 ")+cnt("here",pid)};u();lk.onclick=()=>react("likes",pid,u);hr.onclick=()=>react("here",pid,u);return h("div",{style:"display:flex;gap:8px"},lk,hr)}
 const takeSet=()=>new Set(DB.takedowns.map(x=>x.id));
 const visL=a=>{const t=takeSet();return a.filter(x=>!t.has(x.id))};
 async function loadAll(){for(const c of Object.keys(DB)){try{const j=await api("list",{coll:c});DB[c]=j.docs.map(d=>({id:d.id,...d.data}))}catch(e){}}buildLan()}
@@ -252,7 +257,6 @@ $("#shX").onclick=closeSheet;$("#veil").onclick=closeSheet;$("#lb").onclick=clos
 function lightbox(src,t,sub,story){const lb=$("#lb");lb.textContent="";lb.append(h("div",{class:"cap",text:t||""}),h("img",{src,alt:t||""}),h("div",{class:"cap",style:"font-size:14px;font-weight:700",text:sub||""}),story?h("div",{class:"st",text:story}):null,h("button",{class:"btn g",style:"max-width:260px",type:"button",text:"關閉"}));lb.querySelector("button").onclick=e=>{e.stopPropagation();closeLb()};lb.classList.add("on");if(!LY.includes("lb"))pushL("lb")}
 function openSheet(title,nodes){$("#shT").textContent=title;const b=$("#shB");b.textContent="";b.append(...nodes);b.scrollTop=0;if(!LY.includes("sheet"))pushL("sheet");sheetOpen=true;$("#veil").classList.add("on");$("#sheet").classList.add("on")}
 function stPhotos(s){const out=[];if(s.poster)out.push({src:s.poster,t:s.title,sub:"官方海報・"+s.date});
-  (VP[s.vp]?VP[s.vp].list:[]).forEach(p=>out.push({src:p,t:VP[s.vp].label,sub:"官方照片・場次待確認"}));
   visL(DB.official).filter(o=>o.ev===s.id&&safe(o.url)).forEach(o=>out.push({src:o.url,t:o.caption||s.title,sub:"官方照片・"+s.date,story:o.story}));
   visL(DB.memories).filter(m=>m.ev===s.id&&safe(m.url)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(m=>out.push({src:m.url,t:(m.nick||"匿名")+" 的回憶",sub:"參加者投稿",story:m.story}));
   const seen=new Set();return out.filter(o=>seen.has(o.src)?false:(seen.add(o.src),true))}
@@ -277,14 +281,14 @@ function openStation(s,keep){
   const body=[h("div",{style:"display:flex;gap:8px;align-items:center;flex-wrap:wrap"},h("span",{class:s.pending?"tag":"tag ok",text:s.pending?"待確認":"簡報確認"}),h("span",{class:"lead",text:s.date})),
    h("p",{class:"lead",text:"地點："+s.venue+(s.day?"　"+s.day:"")}),
    s.partners?h("p",{class:"lead",text:s.partners}):null,
-   h("div",{class:"card"},h("h3",{text:"這一場的故事"}),h("p",{text:s.story||"故事待確認。主辦方補上後會出現在這裡。"})),
-   h("h3",{text:"照片",style:"margin:0"}),
-   ph.length?h("div",{class:"grid"},ph.map(o=>h("button",{class:"ph",type:"button",on:{click:()=>lightbox(o.src,o.t,o.sub,o.story)}},h("img",{src:o.src,alt:o.t,loading:"lazy"}),h("span",{text:o.t.length>12?o.t.slice(0,12)+"…":o.t})))):h("p",{class:"lead",text:"照片待確認。"}),
-   ws.length?h("h3",{text:"大家的留言",style:"margin:0"}):null,
-   ...ws.slice(0,20).map(w=>h("div",{class:"card"},h("p",{text:w.text||""}),h("p",{class:"lead",style:"opacity:.6;font-size:13px",text:"— "+(w.nick||"匿名")}))),
-   h("h3",{text:"相關連結與報導",style:"margin:0"}),
-   ...(med.length?med.map(m=>h("a",{class:"btn g",href:m.u,target:"_blank",rel:"noopener noreferrer",style:"font-size:15px",text:m.t+" ↗"})):[h("p",{class:"lead",text:"報導資料待確認。"})]),
-   h("a",{class:"btn g",href:ALBUM,target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿（Facebook）"}),
+   s.poster?h("div",{class:"card"},h("img",{src:s.poster,alt:s.title,style:"width:100%;border-radius:12px;border:2.5px solid var(--ink);display:block;margin-bottom:8px"}),rb(stem(s.poster))):null,
+   s.story?h("div",{class:"card"},h("p",{text:s.story})):null,
+   ph.filter(o=>o.src!==s.poster).length?h("h3",{text:"照片",style:"margin:0"}):null,
+   ph.filter(o=>o.src!==s.poster).length?h("div",{class:"grid"},ph.filter(o=>o.src!==s.poster).map(o=>h("button",{class:"ph",type:"button",on:{click:()=>lightbox(o.src,o.t,o.sub,o.story)}},h("img",{src:o.src,alt:o.t,loading:"lazy"}),h("span",{text:o.t.length>12?o.t.slice(0,12)+"…":o.t})))):null,
+   h("h3",{text:"大家的留言（"+ws.length+"）",style:"margin:0"}),
+   ws.length?null:h("p",{class:"lead",text:"還沒有留言，來當第一個！"}),
+   ...ws.slice(0,20).map(w=>{const b=h("button",{class:"btn g",type:"button",style:"width:auto;display:inline-block;padding:5px 14px;font-size:14px;margin-top:6px"});const u=()=>{b.textContent=(mine("likes",w.id)?"❤ 已按 ":"❤ ")+cnt("likes",w.id)};u();b.onclick=()=>react("likes",w.id,u);return h("div",{class:"card"},h("p",{text:w.text||""}),h("p",{class:"lead",style:"opacity:.6;font-size:13px",text:"— "+(w.nick||"匿名")}),b)}),
+   med.length||true?h("div",{style:"display:flex;flex-wrap:wrap;gap:6px"},...med.map(m=>h("a",{href:m.u,target:"_blank",rel:"noopener noreferrer",style:"border:2px solid var(--ink);border-radius:999px;padding:5px 10px;font:700 12px 'Noto Sans TC';color:var(--ink);text-decoration:none;background:#fff",text:m.t+" ↗"})),h("a",{href:ALBUM,target:"_blank",rel:"noopener noreferrer",style:"border:2px solid var(--ink);border-radius:999px;padding:5px 10px;font:700 12px 'Noto Sans TC';color:var(--ink);text-decoration:none;background:#fff",text:"粉專相簿 ↗"})):null,
    formFor(s)];
   if(keep&&sheetOpen){const t=$("#shB").scrollTop;$("#shT").textContent=s.title;const b=$("#shB");b.textContent="";b.append(...body.filter(Boolean));b.scrollTop=t;return}
   openSheet(s.title,body.filter(Boolean))}

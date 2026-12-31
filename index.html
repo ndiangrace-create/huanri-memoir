@@ -7,21 +7,21 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:linear-gradient(#cfeaff,#fff1dc 40%,#ffe4ef);background-attachment:fixed;font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 button{font-family:inherit;color:var(--ink)}
-.bar{position:sticky;top:0;z-index:20;background:rgba(255,247,232,.96);border-bottom:3px solid var(--ink);padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,247,232,.96);border-bottom:3px solid var(--ink);padding:calc(env(safe-area-inset-top,0px) + 5px) 12px 5px}
 .row1{display:flex;align-items:center;gap:8px}
-.logo{font-weight:900;font-size:21px;letter-spacing:1px;flex:1;line-height:1.15}.logo small{display:block;font-size:12px;font-weight:700;opacity:.7;letter-spacing:0}
-.go{border:2.5px solid var(--ink);background:var(--mint);border-radius:999px;font:900 14px 'Noto Sans TC';padding:8px 12px;box-shadow:0 3px 0 var(--ink);text-decoration:none;color:var(--ink);white-space:nowrap}
-.jump{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
-.jump button{flex:none;border:2px solid var(--ink);background:#fff;border-radius:999px;font:700 13px 'Noto Sans TC';padding:5px 10px}
+.logo{font-weight:900;font-size:18px;letter-spacing:1px;flex:1;line-height:1.15}.logo small{display:block;font-size:11px;font-weight:700;opacity:.7;letter-spacing:0}
+.go{border:2.5px solid var(--ink);background:var(--mint);border-radius:999px;font:900 13px 'Noto Sans TC';padding:6px 10px;box-shadow:0 3px 0 var(--ink);text-decoration:none;color:var(--ink);white-space:nowrap}
+.jump{display:flex;gap:5px;overflow-x:auto;padding:5px 0 0;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;border:2px solid var(--ink);background:#fff;border-radius:999px;font:700 12px 'Noto Sans TC';padding:3px 9px}
 .jump button.on{background:var(--sun)}
 main{padding:10px 12px;display:flex;flex-direction:column;gap:18px}
 .intro{margin:0;line-height:1.7;font-size:15px;font-weight:500}
-.sec{background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:12px;box-shadow:0 4px 0 var(--ink);scroll-margin-top:110px}
+.sec{background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:12px;box-shadow:0 4px 0 var(--ink);scroll-margin-top:86px}
 .sec h2{margin:0;font-size:18px;font-weight:900;line-height:1.35}
 .meta{margin:4px 0 0;font-size:13px;line-height:1.6;opacity:.85}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;border:2px solid var(--ink);font-size:12px;font-weight:900;background:#bff0e4;margin-right:6px;vertical-align:1px}.tag.p{background:#ffe0a3}
-.links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.lk{display:inline-block;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:6px 10px;font:700 13px 'Noto Sans TC';text-decoration:none;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.lk{display:inline-block;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:3px 9px;font:700 12px 'Noto Sans TC';text-decoration:none;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
 .th{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
 .th .im{display:block;width:100%;aspect-ratio:1;border:0;padding:0;background:#f1e7ff;cursor:pointer}
@@ -183,7 +183,7 @@ function upcoming(){const root=$("#v-wall");
   h("p",{class:"meta",text:"想來玩、想擺攤、想當 Coser，都從這裡報名。"}),
   (vis(DB.timeline).filter(c=>c.up).sort((a,b)=>(a.t||0)-(b.t||0)).map(c=>({...c,id:c.id})).concat(UP0())).map(u=>h("div",{class:"card",style:"margin-top:8px"},h("p",{style:"font-weight:900",text:u.date+"　"+u.title}),h("p",{class:"meta",text:"地點："+u.venue}),u.note?h("p",{class:"meta",text:u.note}):null,u.url?h("a",{class:"btn",style:"margin-top:8px",href:u.url,target:"_blank",rel:"noopener noreferrer",text:"前往報名 ↗"}):null,isAdmin&&u.id?h("button",{class:"btn g",type:"button",style:"margin-top:8px",text:"刪除這個場次",on:{click:async()=>{try{await api("delete",{coll:"timeline",id:u.id});DB.timeline=DB.timeline.filter(x=>x.id!==u.id);render(true)}catch(e){toast("沒有成功")}}}}):null))))}
 function jumpBar(){const j=$("#jump");if(j._n===stations().length+"")return;j._n=stations().length+"";j.textContent="";stations().forEach(s=>j.append(h("button",{type:"button","data-id":s.id,text:s.date+(s.pending?"?":""),on:{click:()=>{setView("wall");const e=$("#st-"+s.id);e&&e.scrollIntoView({behavior:"smooth",block:"start"})}}})))}
-addEventListener("scroll",()=>{if(!$("#v-wall").classList.contains("on"))return;let cur=null;document.querySelectorAll("#v-wall .sec").forEach(e=>{if(e.getBoundingClientRect().top<140)cur=e.dataset.id});document.querySelectorAll("#jump button").forEach(b=>{const on=b.dataset.id===cur;if(on&&!b.classList.contains("on")){const j=$("#jump");j.scrollTo({left:b.offsetLeft-80,behavior:"smooth"})}b.classList.toggle("on",on)})},{passive:true});
+addEventListener("scroll",()=>{if(!$("#v-wall").classList.contains("on"))return;let cur=null;document.querySelectorAll("#v-wall .sec").forEach(e=>{if(e.getBoundingClientRect().top<110)cur=e.dataset.id});document.querySelectorAll("#jump button").forEach(b=>{const on=b.dataset.id===cur;if(on&&!b.classList.contains("on")){const j=$("#jump");j.scrollTo({left:b.offsetLeft-80,behavior:"smooth"})}b.classList.toggle("on",on)})},{passive:true});
 /* ---- 留言牆 ---- */
 let wishFilter="";
 function wishes(){const root=$("#v-wish");root.textContent="";
