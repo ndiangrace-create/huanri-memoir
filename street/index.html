@@ -152,6 +152,13 @@ function drawBooth(s,i,t){const cx=s.x-cam,by=GY+46;if(cx<-260||cx>VW+260)return
   ctx.beginPath();rr(cx-62,py-40,124,32,16);fillStroke(s.c);ctx.fillStyle=INK;ctx.font="900 20px 'Noto Sans TC'";ctx.textAlign="center";ctx.fillText(s.date,cx,py-17);if(s.pending){ctx.beginPath();rr(cx+34,py-52,64,22,11);fillStroke("#fff0b8",2);ctx.fillStyle=INK;ctx.font="900 12px 'Noto Sans TC'";ctx.fillText("待確認",cx+66,py-37)}
   /* 場名 */
   ctx.beginPath();rr(cx-w/2+4,by+8,w-8,30,10);fillStroke("#fff7e8");ctx.fillStyle=INK;ctx.font="900 14px 'Noto Sans TC'";const tt=s.title.length>13?s.title.slice(0,13)+"…":s.title;ctx.fillText(tt,cx,by+28);
+  /* 攤位內：這一場的照片 */
+  {const px=cx-w/2+16,pwid=w-32,py2=by-158,ph2=94;ctx.beginPath();rr(px,py2,pwid,ph2,8);fillStroke("#f6ecff",2);
+   const L=stPhotos(s).filter(o=>o.src!==s.poster).slice(0,3),n3=3,fw=(pwid-8*(n3+1))/n3;
+   for(let k=0;k<n3;k++){const fx=px+8+k*(fw+8),fy=py2+10,fh=ph2-20;ctx.beginPath();rr(fx,fy,fw,fh,6);fillStroke("#fff",2);
+    if(L[k]){ctx.save();rr(fx+3,fy+3,fw-6,fh-6,4);ctx.clip();drawImgFit(img(L[k].src),fx+3,fy+3,fw-6,fh-6);ctx.restore()}
+    else if(s.poster&&k===0&&!L.length){ctx.save();rr(fx+3,fy+3,fw-6,fh-6,4);ctx.clip();drawImgFit(img(s.poster),fx+3,fy+3,fw-6,fh-6);ctx.restore()}
+    else{ctx.fillStyle="rgba(74,47,90,.45)";ctx.textAlign="center";ctx.font="900 11px 'Noto Sans TC'";ctx.fillText("等你放",fx+fw/2,fy+fh/2-2);ctx.fillText("照片",fx+fw/2,fy+fh/2+12)}}}
   /* 旁邊小裝飾：燈串 */
   [-1,1].forEach(d=>{const gx=cx+d*(w/2+40);ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(gx,by-110);ctx.lineTo(gx,by);ctx.stroke();ctx.beginPath();ctx.arc(gx,by-118+Math.sin(t*3+i)*2,10,0,7);fillStroke(Math.sin(t*3+i+d)>0?"#fff2a8":"#ffd0e0",2.5)})}
 function drawNPC(n,t){const x=n.x-cam,y=GY+62;if(x<-60||x>VW+60)return;const bob=Math.abs(Math.sin(t*3+n.ph))*5;
