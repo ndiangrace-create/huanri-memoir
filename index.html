@@ -117,7 +117,7 @@ const MEDIA0=[
  {ev:"p2507",outlet:"墨凡美麗島（場地方）",url:"https://www.mofan.co.com/news-detail/112/"},
  {ev:"p2508",outlet:"基督教今日報",url:"https://cdn-news.org/News.aspx?EntityID=News&PK=00000000a47b7eaebe284a6bd8310d4d8c36ae0e3f4fb991"}
 ];
-const LINKS={s2403:[{t:"第一屆春日祭相簿（Facebook）",u:"https://www.facebook.com/media/set/?vanity=2022TobeLoved&set=a.402921015679490&locale=zh_TW"},{t:"粉專貼文（Facebook）",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"官方年度紀錄：2024 回顧（方格子）",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
+const LINKS={s2403:[{t:"春日祭相簿",u:"https://www.facebook.com/media/set/?vanity=2022TobeLoved&set=a.402921015679490&locale=zh_TW"},{t:"粉專貼文",u:"https://share.google/wAjrYRlXpjVa0vTPd"},{t:"2024 回顧",u:"https://vocus.cc/article/697f8fc2fd89780001bc89f1"}]};
 /* ---- 後台 ---- */
 const API="https://nayonqbzejoojexxxkyg.supabase.co/functions/v1/huanri-api";
 const AK="xb_ak";
@@ -174,10 +174,10 @@ function wall(){const root=$("#v-wall");root.textContent="";
    h("h2",{},h("span",{class:s.pending?"tag p":"tag",text:s.pending?"待確認":s.date}),s.pending?s.date+"　":"",s.title),
    h("p",{class:"meta",text:"地點："+s.venue+(s.day?"　"+s.day:"")+(s.partners?"　"+s.partners:"")}),
    s.story?h("p",{class:"meta",text:s.story}):null,
-   links.length?h("div",{class:"links"},links.map(l=>h("a",{class:"lk",href:l.u,target:"_blank",rel:"noopener noreferrer",text:l.t+" ↗"}))):null,
+   links.length?h("div",{class:"links"},links.map(l=>h("a",{class:"lk",href:l.u,target:"_blank",rel:"noopener noreferrer",text:l.t}))):null,
    isAdmin?h("button",{class:"btn m",type:"button",style:"margin-top:8px",text:"＋ 上傳官方照片到這一場",on:{click:()=>upSheet(s.id)}}):null,
    ph.length?g:h("div",{class:"empty"},"這一場的照片等你放上來！",h("br"),"找到自己就按「＋ 我也在這裡」"),
-   h("a",{class:"lk",style:"margin-top:8px",href:(s.id==="s2403"?LINKS.s2403[0].u:ALBUM),target:"_blank",rel:"noopener noreferrer",text:"更多現場照片：粉專相簿 ↗"})))})}
+   h("a",{class:"lk",style:"margin-top:8px",href:(s.id==="s2403"?LINKS.s2403[0].u:ALBUM),target:"_blank",rel:"noopener noreferrer",text:"粉專相簿 ↗"})))})}
 function upcoming(){const root=$("#v-wall");
  root.append(h("section",{class:"sec",id:"st-up",style:"background:#e8fff9"},h("h2",{},h("span",{class:"tag p",text:"接下來"}),"近期場次・報名"),
   h("p",{class:"meta",text:"想來玩、想擺攤、想當 Coser，都從這裡報名。"}),
