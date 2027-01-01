@@ -3,14 +3,8 @@
 
 [[redirects]]
   from = "/"
-  to = "/expo/index.html"
+  to = "/street/index.html"
   status = 200
-  force = true
-
-[[redirects]]
-  from = "/street/*"
-  to = "/"
-  status = 301
   force = true
 
 [[redirects]]
@@ -21,6 +15,12 @@
 
 [[redirects]]
   from = "/old/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/expo/*"
   to = "/"
   status = 301
   force = true
