@@ -3,6 +3,6 @@
 
 [[redirects]]
   from = "/"
-  to = "/street/index.html"
+  to = "/expo/index.html"
   status = 200
   force = true
