@@ -63,11 +63,21 @@ button{font-family:inherit;color:var(--ink);cursor:pointer}
 .sm{border:1.5px solid var(--ink);background:#fff;border-radius:999px;font:800 13px 'Noto Sans TC';padding:4px 12px}.sm.on{background:var(--pink)}
 .win{background:#fff0b8;border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:800;line-height:1.7}
 @media(min-width:860px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.arrow{display:block}.frame{height:clamp(360px,62dvh,640px)}.brand b{font-size:24px}}
+
+.sec{background:rgba(255,255,255,.75);border:1.5px solid var(--ink);border-radius:16px;padding:12px}.sec h2{margin:0;font-size:17px;font-weight:900}
+.meta2{font-size:13px;line-height:1.6;color:#5b4470}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:2px solid var(--ink);background:var(--pink);color:var(--ink);font:900 16px 'Noto Sans TC';padding:12px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}.btn.g{background:#fff}.btn.m{background:var(--mint)}.btn:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.th{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.th .im{display:block;width:100%;aspect-ratio:1;border:0;padding:0;background:#f1e7ff}.th img{width:100%;height:100%;object-fit:cover;display:block}.th .ac{display:flex;border-top:1.5px solid var(--ink)}.th .ac button{flex:1;border:0;background:#fff;font:900 13px 'Noto Sans TC';padding:7px 0}
+.bar2{height:14px;border-radius:7px;background:#f1e7ff;border:1.5px solid var(--ink);overflow:hidden;flex:1}.bar2 i{display:block;height:100%;background:var(--pink)}
+.vr{display:flex;align-items:center;gap:8px;padding:6px 0}.vr .n{width:120px;font-size:12px;font-weight:700;line-height:1.3}.vr .c{width:24px;text-align:right;font-weight:900;font-size:13px}
+.empty2{padding:12px;border:2px dashed var(--ink);border-radius:12px;text-align:center;font-weight:700}
+.pal.walk img{animation:wk .28s infinite}@keyframes wk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.pal{transition:left .9s cubic-bezier(.4,.1,.3,1)!important}
 </style></head><body>
 <div class="app">
  <div class="top"><div class="brand"><b id="logo">幻日祭</b><small>官方網站・幻日拾光回顧展</small></div>
   <button class="tb hot" id="tool" type="button" style="display:none">🔧 主辦方</button>
-  <a class="tb" href="/wall/#vote">🎁 投票抽獎</a><a class="tb" href="/wall/">🖼 全部相片</a></div>
+  <button class="tb" id="voteB" type="button">🎁 投票抽獎</button></div>
  <div class="stage" id="stage"><div class="wrap" id="wrap"></div><div style="text-align:center;font-size:12px;opacity:.5;padding:14px"><button id="adm" type="button" style="background:none;border:0;font:inherit;color:inherit;text-decoration:underline">主辦方登入</button></div></div>
  <div class="tl"><div class="tlscroll" id="tls"><div class="track" id="track"></div></div></div>
 </div>
@@ -185,12 +195,60 @@ function drawTrack(){const sts=stations(),tr=$("#track");
   tr.append(h("button",{class:"nd",type:"button",on:{click:regSheet}},h("i",{style:"background:var(--mint)"}),h("span",{text:"報名"})));
   tr.append(h("div",{class:"pal",id:"pal"},h("img",{src:"a/c-f-front.png",alt:"小白"})))}
  tr.querySelectorAll(".nd[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i===IDX));
- const on=tr.querySelector('.nd[data-i="'+IDX+'"]');if(on){$("#pal").style.left=(on.offsetLeft+39-23)+"px";const sc=$("#tls");sc.scrollTo({left:on.offsetLeft+39+(parseFloat(getComputedStyle(sc).paddingLeft)||0)-sc.clientWidth/2,behavior:"smooth"})}}
+ const on=tr.querySelector('.nd[data-i="'+IDX+'"]');if(on){const pal=$("#pal"),nl=on.offsetLeft+39-23,ol=parseFloat(pal.style.left)||nl;if(Math.abs(nl-ol)>2){const im=pal.querySelector("img");im.src="a/c-f-side.png";pal.style.transform=nl>ol?"scaleX(-1)":"";pal.classList.add("walk");clearTimeout(pal._t);pal._t=setTimeout(()=>{pal.classList.remove("walk");im.src="a/c-f-front.png";pal.style.transform=""},950)}pal.style.left=nl+"px";const sc=$("#tls");sc.scrollTo({left:on.offsetLeft+39+(parseFloat(getComputedStyle(sc).paddingLeft)||0)-sc.clientWidth/2,behavior:"smooth"})}}
 /* 滑動切換 */
 {let x0=null,y0=0;const st=$("#stage");st.addEventListener("touchstart",e=>{if(e.target.closest(".thumbs,.chips"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  st.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)setIdx(IDX+(dx<0?1:-1))},{passive:true});
  addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")setIdx(IDX+1);if(e.key==="ArrowLeft")setIdx(IDX-1)})}
 /* 留言 */
+function voteSheet(){const root=h("div",{style:"display:flex;flex-direction:column;gap:12px"});
+ const sts=stations(),votes=DB.votes,myV=votes.find(v=>v.dev===DEV),tot=votes.length||0;
+ const rows=sts.map(s=>({s,n:votes.filter(v=>v.opt===s.id).length})).sort((a,b)=>b.n-a.n||(a.s.ym<b.s.ym?-1:1));
+ const max=Math.max(1,...rows.map(r=>r.n));
+ root.append(h("div",{class:"sec"},h("h2",{text:"🗳 你最愛哪一場幻日祭？"}),h("p",{class:"meta",text:myV?"你已經投過票了，目前共 "+tot+" 票。":"每個人可以投一票（目前共 "+tot+" 票）。"}),
+  h("div",{style:"margin-top:6px"},rows.map(({s,n})=>h("div",{class:"vr"},h("div",{class:"n",text:s.date+" "+s.title}),h("div",{class:"bar2"},h("i",{style:"width:"+Math.round(n/max*100)+"%"})),h("div",{class:"c",text:n}),
+   myV?(myV.opt===s.id?h("span",{text:"✅"}):null):h("button",{class:"sm",type:"button",text:"投",on:{click:async()=>{const rec={id:"fav_"+DEV,opt:s.id,dev:DEV};DB.votes.push(rec);voteSheet();try{await api("set",{coll:"votes",id:"fav_"+DEV,data:{opt:s.id,dev:DEV}});toast("投票成功！")}catch(e){if(e.code!=="exists"){DB.votes=DB.votes.filter(x=>x!==rec);voteSheet();toast("沒有成功，請稍後再試")}else toast("你已經投過票了")}}}}))))));
+ /* 人氣照片 */
+ const all=[];sts.forEach(s=>photos(s).forEach(p=>all.push({...p,n:cnt("likes",p.pid)})));
+ const top=all.filter(p=>p.n>0).sort((a,b)=>b.n-a.n).slice(0,6);
+ root.append(h("div",{class:"sec"},h("h2",{text:"❤ 人氣照片 Top 6"}),top.length?h("div",{class:"grid"},top.map(p=>h("div",{class:"th"},h("button",{class:"im",type:"button",on:{click:()=>{const si=stations().findIndex(x=>photos(x).some(q=>q.pid===p.pid));if(si>=0){closeSheet();IDX=si;PI=photos(stations()[si]).findIndex(q=>q.pid===p.pid);render()}}}},h("img",{src:p.src,alt:p.t,loading:"lazy"})),h("div",{class:"ac"},h("button",{type:"button",text:"❤ "+p.n,disabled:true}))))):h("p",{class:"meta",text:"還沒有人按愛心，去相片牆幫喜歡的照片按一個吧！"})));
+ /* 抽獎 */
+ const dr=DB.draws.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];
+ const nick=h("input",{class:"in",maxlength:"30",placeholder:"暱稱（得獎時會公布）"}),ct=h("input",{class:"in",maxlength:"80",placeholder:"聯絡方式（LINE ID／IG／Email，只有主辦方看得到）"}),msg=h("div",{class:"msg"}),go=h("button",{class:"btn",type:"button",text:"報名抽獎"});
+ go.onclick=async()=>{if(!nick.value.trim()||!ct.value.trim()){msg.textContent="請填暱稱和聯絡方式。";return}go.disabled=true;try{await api("set",{coll:"entries",id:"e_"+DEV,data:{nick:nick.value.trim(),contact:ct.value.trim(),dev:DEV}});lss("xb_ent","1");msg.textContent="報名成功！開獎後會在這裡公布得獎暱稱。";go.textContent="已報名"}catch(e){msg.textContent=e.code==="exists"?"你已經報名過了。":"沒有成功，請稍後再試。";if(e.code!=="exists")go.disabled=false}};
+ if(lss&&lsg("xb_ent")){go.disabled=true;go.textContent="已報名"}
+ root.append(h("div",{class:"sec"},h("h2",{text:"🎁 抽獎"}),
+  dr?h("div",{class:"win",style:"margin-top:8px"},"🎉 最新開獎："+(dr.prize||"")+h("br").outerHTML.replace(/<br>/,"")+"　得獎者："+(dr.winners||[]).join("、")):h("p",{class:"meta",text:"目前還沒有開獎。報名後等主辦方開獎，得獎暱稱會公布在這裡。"}),
+  h("div",{style:"display:flex;flex-direction:column;gap:8px;margin-top:10px"},nick,ct,msg,go)));
+ openSheet("投票抽獎",[root])}
+function adminPanel(){const box=h("div",{class:"sec"},h("h2",{text:"🔧 主辦方工具"}));
+ /* 開獎 */
+ const prize=h("input",{class:"in",placeholder:"獎品名稱，例如：幻日祭周邊"}),num=h("input",{class:"in",type:"number",min:"1",value:"1"}),out=h("div",{class:"win",style:"display:none"}),pub=h("button",{class:"btn g",type:"button",text:"公布得獎暱稱",style:"display:none"});let picked=[],total=0;
+ const draw=h("button",{class:"btn",type:"button",text:"開獎（隨機抽）",on:{click:async()=>{try{const j=await api("list",{coll:"entries"});const es=j.docs.map(d=>d.data);total=es.length;if(!total){toast("目前沒有人報名");return}const n=Math.min(+num.value||1,total),pool=es.slice();picked=[];for(let i=0;i<n;i++){const r=crypto.getRandomValues(new Uint32Array(1))[0]%pool.length;picked.push(pool.splice(r,1)[0])}out.style.display="block";out.innerHTML="";out.append("共 "+total+" 人報名，抽出 "+n+" 位：",...picked.flatMap(p=>[h("br"),p.nick+"　"+p.contact]));pub.style.display="block"}catch(e){toast("沒有成功（"+(e.code||"錯誤")+"）")}}}});
+ pub.onclick=async()=>{try{await api("set",{coll:"draws",id:"d"+Date.now().toString(36),data:{prize:prize.value.trim()||"抽獎",winners:picked.map(p=>p.nick),n:total,t:Date.now()}});toast("已公布");loadAll()}catch(e){toast("沒有成功")}};
+ /* 官方照片 */
+ const sel=h("select",{class:"in"},stations().map(s=>h("option",{value:s.id,text:s.date+" "+s.title}))),cap=h("input",{class:"in",placeholder:"照片說明（可不填）"}),files=h("input",{type:"file",accept:"image/*",multiple:true,style:"display:none"}),fm=h("div",{class:"msg"});
+ const pk=h("button",{class:"btn g",type:"button",text:"選擇照片（可多選）",on:{click:()=>files.click()}});
+ const up=h("button",{class:"btn m",type:"button",text:"上傳官方照片",on:{click:async()=>{const fs=[...files.files];if(!fs.length){fm.textContent="請先選照片。";return}up.disabled=true;let n=0;for(const f of fs){try{fm.textContent="上傳 "+(n+1)+" / "+fs.length+"…";const{blob,id}=await prep(f);const u=await upload(blob,id,"official");await api("set",{coll:"official",id,data:{url:u.url,ev:sel.value,caption:cap.value.trim(),t:Date.now()+n}});n++}catch(e){fm.textContent="第 "+(n+1)+" 張沒成功（"+(e.code||e.message)+"）"}}fm.textContent="完成，共上傳 "+n+" 張。";up.disabled=false;files.value="";loadAll()}}});
+ /* 新增場次 */
+ const ym=h("input",{class:"in",type:"month"}),ti=h("input",{class:"in",placeholder:"場次名稱"}),ve=h("input",{class:"in",placeholder:"地點"});
+ const addSt=h("button",{class:"btn g",type:"button",text:"新增場次",on:{click:async()=>{if(!ym.value||!ti.value.trim()){toast("請填月份與名稱");return}try{await api("set",{coll:"timeline",id:"t"+Date.now().toString(36),data:{ym:ym.value,title:ti.value.trim(),venue:ve.value.trim(),t:Date.now()}});toast("已新增");ti.value=ve.value="";loadAll()}catch(e){toast("沒有成功")}}}});
+ const ud=h("input",{class:"in",placeholder:"日期（例：2027.03.20–21）"}),ut=h("input",{class:"in",placeholder:"場次名稱"}),uv=h("input",{class:"in",placeholder:"地點"}),un=h("input",{class:"in",placeholder:"說明（可不填）"}),ul=h("input",{class:"in",placeholder:"報名連結（https:// 開頭，可不填，預設報名系統）"});
+ const addU=h("button",{class:"btn m",type:"button",text:"新增可報名場次",on:{click:async()=>{if(!ud.value.trim()||!ut.value.trim()){toast("請填日期與名稱");return}const url=ul.value.trim()||REG;if(!url.startsWith("https://")){toast("連結要 https:// 開頭");return}try{await api("set",{coll:"timeline",id:"u"+Date.now().toString(36),data:{up:true,date:ud.value.trim(),title:ut.value.trim(),venue:uv.value.trim()||"待公布",note:un.value.trim(),url,t:Date.now()}});toast("已新增");ud.value=ut.value=uv.value=un.value=ul.value="";loadAll()}catch(e){toast("沒有成功")}}}});
+ /* 新增報導 */
+ const msel=h("select",{class:"in"},stations().map(s=>h("option",{value:s.id,text:s.date+" "+s.title}))),ou=h("input",{class:"in",placeholder:"媒體名稱"}),ur=h("input",{class:"in",placeholder:"網址（https:// 開頭）"});
+ const addM=h("button",{class:"btn g",type:"button",text:"新增報導連結",on:{click:async()=>{if(!ou.value.trim()||!ur.value.startsWith("https://")){toast("請填媒體名稱與 https 網址");return}try{await api("set",{coll:"media",id:"m"+Date.now().toString(36),data:{ev:msel.value,outlet:ou.value.trim(),url:ur.value.trim(),t:Date.now()}});toast("已新增");ou.value=ur.value="";loadAll()}catch(e){toast("沒有成功")}}}});
+ box.append(h("div",{style:"display:flex;flex-direction:column;gap:8px;margin-top:8px"},
+  h("div",{class:"lab",text:"開獎"}),prize,h("div",{class:"lab",text:"抽幾位"}),num,draw,out,pub,
+  h("hr"),h("div",{class:"lab",text:"上傳官方照片"}),sel,cap,pk,files,up,fm,
+  h("hr"),h("div",{class:"lab",text:"新增場次"}),ym,ti,ve,addSt,
+  h("hr"),h("div",{class:"lab",text:"新增「可報名場次」"}),ud,ut,uv,un,ul,addU,
+  h("hr"),h("div",{class:"lab",text:"新增報導連結"}),msel,ou,ur,addM));return box}
+function upSheet(ev){const files=h("input",{type:"file",accept:"image/*",multiple:true,style:"display:none"}),fm=h("div",{class:"msg"}),cap=h("input",{class:"in",placeholder:"照片說明（可不填）"}),cnt2=h("div",{class:"meta",text:"尚未選照片"});
+ files.onchange=()=>cnt2.textContent="已選 "+files.files.length+" 張";
+ const pk=h("button",{class:"btn g",type:"button",text:"📷 選擇照片（可多選）",on:{click:()=>files.click()}});
+ const up=h("button",{class:"btn m",type:"button",text:"開始上傳",on:{click:async()=>{const fs=[...files.files];if(!fs.length){fm.textContent="請先選照片。";return}up.disabled=true;let n=0;for(const f of fs){try{fm.textContent="上傳 "+(n+1)+" / "+fs.length+"…";const{blob,id}=await prep(f);const u=await upload(blob,id,"official");await api("set",{coll:"official",id,data:{url:u.url,ev,caption:cap.value.trim(),t:Date.now()+n}});n++}catch(e){fm.textContent="第 "+(n+1)+" 張沒成功（"+(e.code||e.message)+"）"}}fm.textContent="完成，共上傳 "+n+" 張。";up.disabled=false;files.value="";loadAll()}}});
+ const st=stations().find(x=>x.id===ev);openSheet("上傳到："+(st?st.date+" "+st.title:""),[cap,pk,files,cnt2,up,fm])}
 function wishSheet(s){const ws=vis(DB.wishes).filter(w=>w.ev===s.id).sort((a,b)=>(b.t||0)-(a.t||0));
  const nodes=[h("button",{class:"bigbtn",type:"button",text:"＋ 我要留言",on:{click:()=>uploadSheet(s)}}),ws.length?null:h("p",{style:"text-align:center;font-weight:800;color:var(--ink2)",text:"還沒有留言，來當第一個！"})];
  ws.forEach(w=>{const b=h("button",{class:"sm",type:"button"});const u=()=>{b.textContent="❤ "+cnt("likes",w.id);b.className="sm"+(mine("likes",w.id)?" on":"")};u();b.onclick=()=>react("likes",w.id,u);
@@ -216,7 +274,9 @@ function upSheet(ev){const files=h("input",{type:"file",accept:"image/*",multipl
  const pk=h("button",{class:"bigbtn g",type:"button",text:"📷 選擇照片（可多選）",on:{click:()=>files.click()}});
  const up=h("button",{class:"bigbtn m",type:"button",text:"開始上傳",on:{click:async()=>{const fs=[...files.files];if(!fs.length){fm.textContent="請先選照片。";return}up.disabled=true;let n=0;for(const f of fs){try{fm.textContent="上傳 "+(n+1)+" / "+fs.length+"…";const{blob,id}=await prep(f);const u=await upload(blob,id,"official");await api("set",{coll:"official",id,data:{url:u.url,ev,caption:cap.value.trim(),t:Date.now()+n}});n++}catch(e){fm.textContent="第 "+(n+1)+" 張沒成功（"+(e.code||e.message)+"）"}}fm.textContent="完成，共上傳 "+n+" 張。";up.disabled=false;files.value="";loadAll()}}});
  const st=stations().find(x=>x.id===ev);openSheet("上傳官方照片："+(st?st.date+" "+st.title:""),[cap,pk,files,c2,up,fm])}
-$("#tool").onclick=()=>{const t=h("div",{class:"card"},h("p",{text:"每一場的「＋ 上傳官方照片」在展間的說明卡裡。開獎、新增場次等工具在相片牆頁的「投票抽獎」分頁。"}),h("a",{class:"bigbtn",style:"margin-top:8px",href:"/wall/#vote",text:"前往主辦方工具"}));openSheet("主辦方",[t])};
+$("#voteB").onclick=voteSheet;
+$("#tool").onclick=()=>openSheet("主辦方工具",[adminPanel()]);
+const _old=()=>{const t=h("div",{class:"card"},h("p",{text:"每一場的「＋ 上傳官方照片」在展間的說明卡裡。開獎、新增場次等工具在相片牆頁的「投票抽獎」分頁。"}),h("a",{class:"bigbtn",style:"margin-top:8px",href:"/wall/#vote",text:"前往主辦方工具"}));openSheet("主辦方",[t])};
 $("#adm").onclick=()=>{if(isAdmin){lss(AK,"");location.reload();return}const k=prompt("請輸入主辦方密碼");if(k){lss(AK,k.trim());location.reload()}};
 {let n=0,tm;$("#logo").addEventListener("click",()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,2500);if(n>=7){n=0;$("#adm").click()}})}
 (async()=>{const sts=stations();const hs=(location.hash||"").slice(1);const i=sts.findIndex(s=>s.id===hs);IDX=i>=0?i:0;render();loadAll();setInterval(loadAll,30000);

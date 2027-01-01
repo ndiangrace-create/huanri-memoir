@@ -6,3 +6,21 @@
   to = "/expo/index.html"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/street/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/wall/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/old/*"
+  to = "/"
+  status = 301
+  force = true
